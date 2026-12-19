@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112" fill="none">
+  <defs>
+    <linearGradient id="spectrum">
+      <stop stop-color="#6cb7ff" stop-opacity="0"/><stop offset=".3" stop-color="#99e8ff"/>
+      <stop offset=".76" stop-color="#a294ff"/><stop offset="1" stop-color="#ccaeff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fefeff"/><stop offset=".2" stop-color="#9ce8ff"/>
+      <stop offset=".45" stop-color="#80d8ff" stop-opacity=".4"/><stop offset="1" stop-color="#71a3ff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="node"><circle r="10" fill="url(#light)"/><circle r="2" fill="#dcfcff"/></g>
+    <g id="line">
+      <use href="#node"/><use href="#node" y="32"/><use href="#node" y="64"/>
+    </g>
+  </defs>
+  <g stroke="url(#spectrum)" stroke-width=".9">
+    <path opacity=".52" d="M0 5L90 56 160 24 230 40 300 24 370 56 440 40 520 8M0 107L90 56 160 88 230 72 300 88 370 56 440 72 520 105M0 56H160L230 8 300 56H370L440 72H520M0 24H90L160 56 230 104 300 56 370 88 440 40H520"/>
+    <path opacity=".37" d="M0 88H90L160 24 230 8 300 24 370 88 440 72 520 56M0 8L90 24 160 88 230 104 300 88 370 24 440 40 520 56M0 56L90 88 160 56 230 72 300 24H370L440 72M90 24H160L230 72 300 56 370 24H520M90 56L160 88 230 40 300 56 370 88H520M0 88H160L230 40 300 88H370L440 40"/>
+    <path stroke-width="1.5" d="M0 56H90L160 24 230 72 300 56 370 24 440 40H520"/>
+  </g>
+  <use href="#line" x="90" y="24" opacity=".52"/>
+  <use href="#line" x="160" y="24"/>
+  <use href="#line" x="230" y="8"/>
+  <use href="#node" x="230" y="104"/>
+  <use href="#line" x="300" y="24"/>
+  <use href="#line" x="370" y="24" opacity=".82"/>
+  <use href="#node" x="440" y="40" opacity=".63"/>
+  <use href="#node" x="440" y="72" opacity=".63"/>
+</svg>

@@ -14,6 +14,7 @@ layout: compress
   <body{% if page.home %} class="home"{% endif %}>
 
     {% include browser-upgrade.html %}
+    {% if page.home %}<div class="orbit-space" aria-hidden="true"><canvas id="orbit-sky"></canvas></div>{% endif %}
     {% include masthead.html %}
 
     {{ content }}

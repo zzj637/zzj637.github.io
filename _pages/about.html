@@ -10,10 +10,19 @@ redirect_from:
 
 <!-- Hero -->
 <section class="hero" itemscope itemtype="http://schema.org/Person">
-  <div class="hero__monogram" aria-hidden="true">Z</div>
+  <div class="hero__monogram" aria-hidden="true">
+    <img src="{{ '/images/orbit-z.svg' | relative_url }}" width="82" height="82" alt="">
+    <span class="orbit-electron"></span>
+  </div>
+  <div class="orbit-instruments" aria-hidden="true"></div>
+  <button type="button" class="orbit-motion" aria-label="Pause animation" title="Pause animation" hidden>
+    <span aria-hidden="true"></span>
+  </button>
   <div class="hero__content">
-    <p class="hero__eyebrow">Hello, I’m</p>
-    <h1 class="hero__title" itemprop="name">Zijian Zhu</h1>
+    <div class="hero__name">
+      <p class="hero__eyebrow">Hello, I’m</p>
+      <h1 class="hero__title" itemprop="name">Zijian Zhu</h1>
+    </div>
     <ul class="hero__facts">
       <li><i class="fas fa-fw fa-location-dot" aria-hidden="true"></i>Nanjing, Jiangsu, China</li>
       <li><i class="fas fa-fw fa-building-columns" aria-hidden="true"></i>Nanjing University</li>

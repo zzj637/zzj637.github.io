@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 216" fill="none" stroke="#9ad6ff" stroke-width=".7">
+  <defs>
+    <radialGradient id="star">
+      <stop stop-color="white"/><stop offset=".18" stop-color="#cad9ff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#9f85ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="mesh" width="10" height="17.32" patternUnits="userSpaceOnUse">
+      <path d="M0 0L5 2.88V8.66L0 11.54V17.32M5 2.88L10 0M5 8.66L10 11.54" opacity=".34"/>
+    </pattern>
+    <radialGradient id="fade"><stop stop-color="#fff"/><stop offset="1"/></radialGradient>
+    <mask id="m"><ellipse cx="110" cy="46" rx="90" ry="115" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="160" height="180" fill="url(#mesh)" stroke="none" mask="url(#m)"/>
+  <g transform="translate(111 37)">
+    <g opacity=".66">
+      <circle r="25"/><circle r="18"/><circle r="12"/>
+      <path d="M-31 0H31M0-30V30M-18 18L18-18" opacity=".7"/>
+      <ellipse rx="41" ry="11" transform="rotate(-27)"/>
+      <ellipse rx="38" ry="10" transform="rotate(-31)" opacity=".48"/>
+    </g>
+    <circle r="18" fill="url(#star)" stroke="none"/>
+    <circle r="2.4" fill="#eaedff"/>
+    <circle cx="21" cy="-17" r="1.6" fill="#c7eeff"/>
+    <circle cx="21" cy="-17" r="7" fill="url(#star)" stroke="none"/>
+  </g>
+  <g opacity=".45">
+    <path d="M14 41L23 32H52L61 40H78M120 60L131 71H143M98 188H56L43 175H20M141 164L151 154H160"/>
+    <path d="M20 36H50M22 39H54M129 74H145M15 179H41M51 191H77M10 184H38M132 151H156" stroke-dasharray="4 2 1 3 9 2 3 4"/>
+    <path d="M23 37H31M136 71H142M15 175H28M57 188H70" stroke-width="2"/>
+  </g>
+</svg>

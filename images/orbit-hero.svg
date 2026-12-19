@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1088 258" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="alloy" x2="0" y2="1">
+      <stop stop-color="#a8bdce"/>
+      <stop offset=".09" stop-color="#6e8399"/>
+      <stop offset=".16" stop-color="#354559"/>
+      <stop offset=".76" stop-color="#253044"/>
+      <stop offset="1" stop-color="#576f83"/>
+    </linearGradient>
+    <linearGradient id="plate" x2="0" y2="1">
+      <stop stop-color="#a2b6cb"/>
+      <stop offset=".18" stop-color="#8399ae"/>
+      <stop offset=".84" stop-color="#48596b"/>
+      <stop offset="1" stop-color="#344355"/>
+    </linearGradient>
+    <linearGradient id="channel">
+      <stop stop-color="#495c75"/>
+      <stop offset=".19" stop-color="#233044"/>
+      <stop offset=".65" stop-color="#1c2b40"/>
+      <stop offset="1" stop-color="#475570"/>
+    </linearGradient>
+    <linearGradient id="beam">
+      <stop stop-color="#756abe"/>
+      <stop offset=".17" stop-color="#9585eb"/>
+      <stop offset=".39" stop-color="#74bbef"/>
+      <stop offset=".5" stop-color="#92edff"/>
+      <stop offset=".61" stop-color="#76bef0"/>
+      <stop offset=".83" stop-color="#9480ea"/>
+      <stop offset="1" stop-color="#7458bc"/>
+    </linearGradient>
+    <linearGradient id="sideBeam" xlink:href="#beam" x2="0" y2="1"/>
+    <radialGradient id="flare">
+      <stop stop-color="#a1f4ff" stop-opacity=".58"/>
+      <stop offset=".27" stop-color="#6cc6ff" stop-opacity=".25"/>
+      <stop offset=".67" stop-color="#9174fd" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#a379ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="bloom" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+
+    <path id="rim" d="M20 8.5H106L117 16H971L982 8.5H1068Q1079.5 8.5 1079.5 20V73L1074 80V178L1079.5 185V238Q1079.5 249.5 1068 249.5H982L971 242H117L106 249.5H20Q8.5 249.5 8.5 238V185L14 178V80L8.5 73V20Q8.5 8.5 20 8.5Z"/>
+    <g id="shoulder">
+      <path d="M1 71V20A19 19 0 0 1 20 1H140L151 11H117L107 4H20A16 16 0 0 0 4 20V74Z" fill="url(#alloy)" stroke="#a4b4c2" stroke-width=".72"/>
+      <path d="M5.5 76V20A14.5 14.5 0 0 1 20 5.5H106L116 13" stroke="#080e19" stroke-width="1.5"/>
+      <path d="M145 1H181L193 11H156Z" fill="url(#plate)" stroke="#91a6bb" stroke-width=".8"/>
+      <path d="M190 1H196L201 5.5H195ZM199 1H205L210 5.5H204ZM208 1H214L219 5.5H213ZM217 1H222L227 5.5H222Z" fill="#75889c" opacity=".67"/>
+      <path d="M189 7H394L399 11H194Z" fill="url(#channel)" stroke="#75869b" stroke-width=".72"/>
+      <path d="M193 8H393" stroke="#afcee6" stroke-opacity=".37" stroke-width=".7"/>
+    </g>
+    <g id="rail">
+      <use xlink:href="#shoulder"/>
+      <use xlink:href="#shoulder" transform="translate(1088) scale(-1 1)"/>
+      <ellipse cx="544" cy="9" rx="190" ry="17" fill="url(#flare)"/>
+      <path d="M400 6H688L682 11.5H406Z" fill="url(#beam)" fill-opacity=".8" stroke="#b8bdff" stroke-opacity=".75" stroke-width=".8"/>
+      <path d="M404 8H684" stroke="url(#beam)" stroke-width="2"/>
+      <path d="M417 7H671" stroke="#d9f6ff" stroke-opacity=".5" stroke-width=".85"/>
+      <ellipse cx="544" cy="8.5" rx="83" ry="5" fill="url(#flare)"/>
+    </g>
+    <g id="side">
+      <ellipse cx="5" cy="129" rx="18" ry="75" fill="url(#flare)"/>
+      <path d="M2 77L7 82V176L2 181Z" fill="url(#sideBeam)" fill-opacity=".86" stroke="#acaeff" stroke-width=".8"/>
+      <path d="M3.5 80V178" stroke="url(#sideBeam)" stroke-width="1.5"/>
+      <path d="M4 110V148" stroke="#d7fcff" stroke-opacity=".7"/>
+    </g>
+  </defs>
+  <use xlink:href="#rim" stroke="#82caff" stroke-opacity=".35" stroke-width="4" filter="url(#bloom)"/>
+  <use xlink:href="#rim" stroke="#0e1b29" stroke-width="3"/>
+  <use xlink:href="#rim" stroke="#82badd" stroke-opacity=".64" stroke-width="1.2"/>
+  <use xlink:href="#rail"/>
+  <use xlink:href="#rail" transform="translate(0 258) scale(1 -1)" opacity=".8"/>
+  <use xlink:href="#side"/>
+  <use xlink:href="#side" transform="translate(1088) scale(-1 1)"/>
+</svg>
