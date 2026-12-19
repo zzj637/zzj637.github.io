@@ -1,8 +1,9 @@
 
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
-    	<title>Leaflet debug page</title>
+        <meta charset="utf-8">
+        <title>Talk map</title>
 		
 		<!-- Add Leaflet support -->
 		<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -20,14 +21,18 @@
     <body>
 
     	<div id="map"></div>
-    	<span>Mouse over a cluster to see the bounds of its children and click a cluster to zoom to those bounds</span>
+        <div id="map-status" role="status" hidden>Map tiles unavailable. You can still select location markers.</div>
+        <span>Select a cluster to zoom in or a marker to see the talk details.</span>
     	<script type="text/javascript">
-    		var tiles = L.tileLayer('http://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            var tiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
               maxZoom: 18,
               attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012'
-                    }),
-    			latlng = L.latLng(30, 10);
-    		var map = L.map('map', {center: latlng, zoom: 0.7, layers: [tiles]});
+                    });
+            var statusMessage = document.getElementById('map-status');
+            tiles.on('tileerror', function () { statusMessage.hidden = false; });
+            tiles.on('tileload', function () { statusMessage.hidden = true; });
+            var map = L.map('map', {layers: [tiles]});
+            var bounds = L.latLngBounds();
     		var markers = L.markerClusterGroup({
     			showCoverageOnHover: false,
     			maxClusterRadius: 80
@@ -35,13 +40,18 @@
     		for (var i = 0; i < addressPoints.length; i++) {
     			var a = addressPoints[i];
     			var title = a[0];
-    			var marker = L.marker(new L.LatLng(a[1], a[2]), { title: title });
+                var marker = L.marker(new L.LatLng(a[1], a[2]), { title: title.replace(/<br\s*\/?>/gi, ' — ') });
+                bounds.extend(marker.getLatLng());
     			marker.bindPopup(title);
     			markers.addLayer(marker);
     		}
-    		map.addLayer(markers);
-    		map.zoomIn();
+            function fitLocations() {
+                if (bounds.isValid()) map.fitBounds(bounds, {padding: [30, 45], maxZoom: 12});
+                else map.setView([30, 10], 1);
+            }
+            fitLocations();
+            map.addLayer(markers);
+            map.on('resize', fitLocations);
     	</script>
     </body>
     </html>
-    

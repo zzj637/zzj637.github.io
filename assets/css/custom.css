@@ -11,6 +11,11 @@
    1. Design tokens
    -------------------------------------------------------------------------- */
 :root {
+  --masthead-height: 70px;
+  --global-fig-caption-color: #7d8c9b;
+  --global-link-color-hover: #17476b;
+  --global-link-color-visited: #5787ab;
+  --global-masthead-link-color-hover: #475665;
   --home-accent-strong: #1b5a86;
   --home-border: rgba(31, 95, 143, 0.16);
   --home-surface: #ffffff;
@@ -30,6 +35,7 @@
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
   --home-border: rgba(170, 205, 232, 0.16);
   --home-surface: #142433;
   --home-surface-soft: #102131;
@@ -57,6 +63,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  padding-top: var(--masthead-height);
 }
 
 @supports (min-height: 100dvh) {
@@ -69,6 +76,52 @@ body {
   flex: 1 0 auto;
   width: 100%;
   margin-bottom: 2.5em;
+  overflow-wrap: anywhere;
+}
+
+.greedy-nav .visible-links {
+  width: max-content;
+}
+
+/* Resizing must not animate the widths measured by the navigation script. */
+.greedy-nav a,
+.greedy-nav i {
+  transition-property: color, background-color, border-color;
+}
+
+.greedy-nav button:focus-visible {
+  outline: 2px solid var(--global-base-color);
+}
+
+.greedy-nav .hidden-links {
+  max-height: calc(100vh - var(--masthead-height) - 1rem);
+  max-height: calc(100dvh - var(--masthead-height) - 1rem);
+  overflow-y: auto;
+}
+
+.author__urls-wrapper button.open + .author__urls {
+  display: block;
+}
+
+@media (min-width: 57.8125em) {
+  .sidebar.sticky {
+    position: sticky;
+    top: calc(var(--masthead-height) + 1rem);
+    height: auto;
+    max-height: calc(100vh - var(--masthead-height) - 2rem);
+    padding-top: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar .author__urls li {
+    white-space: normal;
+  }
+}
+
+@media print {
+  body {
+    padding-top: 0;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -844,7 +897,7 @@ html[data-theme="dark"] .page--home .home-timeline {
 .page--cv .cv-doc__btn--primary {
   border-color: var(--global-base-color);
   background: var(--global-base-color);
-  color: #fff;
+  color: var(--global-bg-color);
 }
 
 .page--cv .cv-doc__btn--primary:hover,

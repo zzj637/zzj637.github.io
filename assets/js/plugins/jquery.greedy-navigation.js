@@ -1,86 +1,54 @@
-/*
-* Greedy Navigation
-*
-* http://codepen.io/lukejacksonn/pen/PwmwWV
-*
-*/
+// Greedy navigation, adapted from http://codepen.io/lukejacksonn/pen/PwmwWV
+const $nav = $('#site-nav');
+const $btn = $nav.children('button');
+const $visible = $nav.children('.visible-links');
+const $menu = $nav.children('.hidden-links').attr('id', 'nav-overflow');
+const $tail = $visible.children('.persist.tail');
 
-var $nav = $('#site-nav');
-var $btn = $('#site-nav button');
-var $vlinks = $('#site-nav .visible-links');
-var $vlinks_persist_tail = $vlinks.children("*.persist.tail");
-var $hlinks = $('#site-nav .hidden-links');
-
-var breaks = [];
-
-function updateNav() {
-
-  var availableSpace = $btn.hasClass('hidden') ? $nav.width() : $nav.width() - $btn.width() - 30;
-
-  // The visible list is overflowing the nav
-  if ($vlinks.width() > availableSpace) {
-
-    while ($vlinks.width() > availableSpace && $vlinks.children("*:not(.persist)").length > 0) {
-      // Record the width of the list
-      breaks.push($vlinks.width());
-
-      // Move item to the hidden list
-      $vlinks.children("*:not(.persist)").last().prependTo($hlinks);
-
-      availableSpace = $btn.hasClass("hidden") ? $nav.width() : $nav.width() - $btn.width() - 30;
-
-      // Show the dropdown btn
-      $btn.removeClass("hidden");
-    }
-
-    // The visible list is not overflowing
-  } else {
-
-    // There is space for another item in the nav
-    while (breaks.length > 0 && availableSpace > breaks[breaks.length - 1]) {
-      // Move the item to the visible list
-      if ($vlinks_persist_tail.children().length > 0) {
-        $hlinks.children().first().insertBefore($vlinks_persist_tail);
-      } else {
-        $hlinks.children().first().appendTo($vlinks);
-      }
-      breaks.pop();
-    }
-
-    // Hide the dropdown btn if hidden list is empty
-    if (breaks.length < 1) {
-      $btn.addClass('hidden');
-      $btn.removeClass('close');
-      $hlinks.addClass('hidden');
-    }
-  }
-
-  // Keep counter updated
-  $btn.attr("count", breaks.length);
-
-  // update masthead height and the body/sidebar top padding
-  var mastheadHeight = $('.masthead').height();
-  $('body').css('padding-top', mastheadHeight + 'px');
-  if ($(".author__urls-wrapper button").is(":visible")) {
-    $(".sidebar").css("padding-top", "");
-  } else {
-    $(".sidebar").css("padding-top", mastheadHeight + "px");
-  }
-
+function showMenu(open) {
+  $menu.toggleClass('hidden', !open);
+  $btn.toggleClass('close', open).attr('aria-expanded', String(open));
 }
 
-// Window listeners
+function updateNav() {
+  // Remeasure at the current font size. A width saved before a breakpoint
+  // or webfont change can leave a link underneath the menu button.
+  const $links = $menu.children();
+  if ($tail.length) $links.insertBefore($tail);
+  else $visible.append($links);
 
-$(window).on('resize', function () {
-  updateNav();
-});
-screen.orientation.addEventListener("change", function () {
-  updateNav();
+  const width = $nav.width();
+  const needsMenu = $visible.outerWidth() > width;
+  $btn.toggleClass('hidden', !needsMenu);
+  if (needsMenu) {
+    const available = width - $btn.outerWidth() - 8;
+    const items = $visible.children(':not(.persist)').get();
+    while (items.length && $visible.outerWidth() > available) {
+      $menu.prepend(items.pop());
+    }
+  } else {
+    showMenu(false);
+  }
+  $btn.attr('count', $menu.children().length);
+  document.documentElement.style.setProperty('--masthead-height', $('.masthead').outerHeight() + 'px');
+}
+
+$btn.attr({'aria-controls': 'nav-overflow', 'aria-label': 'More navigation links'})
+  .on('click', event => {
+    const opening = $menu.hasClass('hidden');
+    showMenu(opening);
+    if (opening && event.detail === 0) $menu.find('a').first().trigger('focus');
+  });
+$(document).on('click focusin', event => {
+  if (!$nav[0].contains(event.target)) showMenu(false);
+}).on('keydown', event => {
+  if (event.key === 'Escape' && !$menu.hasClass('hidden')) {
+    showMenu(false);
+    $btn.trigger('focus');
+  }
 });
 
-$btn.on('click', function () {
-  $hlinks.toggleClass('hidden');
-  $(this).toggleClass('close');
-});
-
+showMenu(false);
 updateNav();
+$(window).on('resize', updateNav);
+if (document.fonts) document.fonts.ready.then(updateNav);

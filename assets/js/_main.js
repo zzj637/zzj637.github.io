@@ -9,45 +9,38 @@
 const PLOTLY_URL = "https://cdn.jsdelivr.net/npm/plotly.js@3.6.0/dist/plotly.min.js";
 const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
 
-// Detect OS/browser preference
-const browserPref = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+let themeSetting;
+try {
+  themeSetting = localStorage.getItem('theme');
+} catch {
+  // Storage may be blocked. Keep the user's choice for this page.
+}
 
-// Determine the computed theme, which can be "dark" or "light".
 function determineComputedTheme() {
-  // Determine the expected state of the theme toggle, which can be "dark", "light", or default "system"
-  let themeSetting = localStorage.getItem("theme");
-  themeSetting = (themeSetting != "dark" && themeSetting != "light" && themeSetting != "system") ? "system" : themeSetting;
-
-  // Return the setting if set, or use the browser preference
-  if (themeSetting != "system") {
-    return themeSetting;
-  }
-  return browserPref ? "dark" : "light";
+  if (themeSetting === 'dark' || themeSetting === 'light') return themeSetting;
+  return colorScheme.matches ? 'dark' : 'light';
 }
 
-// Set the theme on page load or when explicitly called
-function setTheme(theme) {
-  const use_theme = theme ||
-    localStorage.getItem("theme") ||
-    $("html").attr("data-theme") ||
-    browserPref;
-
-  if (use_theme === "dark") {
-    $("html").attr("data-theme", "dark");
-    $("#theme-icon").removeClass("fa-sun").addClass("fa-moon");
-  } else if (use_theme === "light") {
-    $("html").removeAttr("data-theme");
-    $("#theme-icon").removeClass("fa-moon").addClass("fa-sun");
-  }
+function setTheme() {
+  const dark = determineComputedTheme() === 'dark';
+  if (dark) $('html').attr('data-theme', 'dark');
+  else $('html').removeAttr('data-theme');
+  $('#theme-icon').toggleClass('fa-moon', dark).toggleClass('fa-sun', !dark);
+  $('#theme-toggle a').attr('aria-pressed', String(dark));
+  $('meta[name="theme-color"]').attr('content',
+    getComputedStyle(document.body).backgroundColor);
+  if (window.Plotly) redrawPlotly();
 }
 
-// Toggle the theme manually
 function toggleTheme() {
-  const current_theme = $("html").attr("data-theme");
-  const new_theme = current_theme === "dark" ? "light" : "dark";
-  localStorage.setItem("theme", new_theme);
-  setTheme(new_theme);
-  redrawPlotly();
+  themeSetting = determineComputedTheme() === 'dark' ? 'light' : 'dark';
+  try {
+    localStorage.setItem('theme', themeSetting);
+  } catch {
+    // The toggle still works when preferences cannot be saved.
+  }
+  setTheme();
 }
 
 // Defer the loading of Mermaid to only if there is a field on the page to be rendered
@@ -138,34 +131,34 @@ function redrawPlotly() {
    Actions that should occur when the page has been fully loaded
    ========================================================================== */
 
-$(document).ready(function () {
-  // SCSS SETTINGS - These should be the same as the settings in the relevant files
-  const scssLarge = 925;          // pixels, from /_sass/_themes.scss
-  const scssMastheadHeight = 70;  // pixels, from the current theme (e.g., /_sass/theme/_default.scss)
-
-  // If the user hasn't chosen a theme, follow the OS preference
-  setTheme();
-  window.matchMedia('(prefers-color-scheme: dark)')
-        .addEventListener("change", (e) => {
-          if (!localStorage.getItem("theme")) {
-            setTheme(e.matches ? "dark" : "light");
-          }
-        });
-
-  // Enable the theme toggle
-  $('#theme-toggle').on('click', toggleTheme);
-
-  // Follow menu drop down
-  $(".author__urls-wrapper button").on("click", function () {
-    $(".author__urls").fadeToggle("fast", function () { });
-    $(".author__urls-wrapper button").toggleClass("open");
-  });
-
-  // Restore the follow menu if toggled on a window resize
-  jQuery(window).on('resize', function () {
-    if ($('.author__urls.social-icons').css('display') == 'none' && $(window).width() >= scssLarge) {
-      $(".author__urls").css('display', 'block')
+$('#theme-toggle a').removeAttr('aria-labelledby')
+  .attr({'aria-label': 'Dark mode', tabindex: 0})
+  .on('click', toggleTheme)
+  .on('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) toggleTheme();
     }
   });
+setTheme();
+if (colorScheme.addEventListener) colorScheme.addEventListener('change', setTheme);
+else colorScheme.addListener(setTheme);
 
+const $follow = $('.author__urls-wrapper button');
+function showFollow(open) {
+  $follow.toggleClass('open', open).attr('aria-expanded', String(open));
+}
+
+showFollow(false);
+$follow.on('click', () => showFollow(!$follow.hasClass('open')));
+$(document).on('click focusin', event => {
+  if (!$(event.target).closest('.author__urls-wrapper').length) showFollow(false);
+}).on('keydown', event => {
+  if (event.key === 'Escape' && $follow.hasClass('open')) {
+    showFollow(false);
+    $follow.trigger('focus');
+  }
+});
+$(window).on('resize', () => {
+  if (!$follow.is(':visible')) showFollow(false);
 });
