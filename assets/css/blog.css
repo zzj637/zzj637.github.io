@@ -1,10 +1,4 @@
-/* ==========================================================================
-   blog.css — typography for the long-form notes (blog posts with layout: none)
-   Design: paper, ink, hairline rules. One blue accent colour. No cards, no shadows.
-   Light by default; dark follows <html data-theme="dark"> (set by inline script
-   from localStorage('theme') / prefers-color-scheme, so it matches the site).
-   ========================================================================== */
-
+/* Long-form notes. Shared typography and backgrounds are supplied by orbit.css. */
 :root {
   color-scheme: light;
 

@@ -1,30 +1,23 @@
-
-	#map {
-		box-sizing: border-box;
-		width: 100%;
-		height: min(600px, 85vh);
-		border: 1px solid #ccc;
-	}
-
-	#progress {
-	    display: none;
-	    position: absolute;
-	    z-index: 1000;
-	    left: 400px;
-	    top: 300px;
-	    width: 200px;
-	    height: 20px;
-	    margin-top: -20px;
-	    margin-left: -100px;
-	    background-color: #fff;
-	    background-color: rgba(255, 255, 255, 0.7);
-	    border-radius: 4px;
-	    padding: 2px;
-	}
-
-	#progress-bar {
-	    width: 0;
-	    height: 100%;
-	    background-color: #76A6FC;
-	    border-radius: 4px;
-	}
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("../../assets/fonts/share-tech-mono-latin-400.woff2") format("woff2");
+  font-display: swap;
+}
+body, .leaflet-container, .leaflet-container .leaflet-control, .marker-cluster div span {
+  font-family: "Share Tech Mono", Consolas, monospace;
+}
+body { margin: 0; color: #cee2ff; background: #142238; line-height: 1.5; }
+#map {
+  border-radius: 10px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: min(600px, 82vh);
+  border: 1px solid #6787b6;
+  background: #1c3252;
+}
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(1.12) saturate(.65); }
+.leaflet-container .leaflet-popup-content-wrapper, .leaflet-container .leaflet-popup-tip {
+  color: #e0efff;
+  background: #12213b;
+}

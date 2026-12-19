@@ -1,7 +1,7 @@
 /* ==========================================================================
    custom.css — hand-written polish layer, loaded after assets/css/main.css
    --------------------------------------------------------------------------
-   1. Design tokens (light + dark)
+   1. Design tokens
    2. Sticky footer: stays at the bottom of the page, never covers content
    3. Footer redesign (site-wide)
    4. CV document cards (homepage styles live in orbit.css)
@@ -251,149 +251,53 @@ html[data-theme="dark"] .page__footer::before {
 /* --------------------------------------------------------------------------
    4. CV page: document cards
    -------------------------------------------------------------------------- */
-#main > .page--cv {
-  width: 100%;
-  float: none;
-  padding-left: 0;
-  padding-right: 0;
-}
-
+/* Document cards */
 .page--cv .page__content {
-  margin-top: 1.2rem;
-}
-
-.cv-doc__intro {
-  margin: 0 0 1.25rem;
-  color: var(--global-text-color-light);
-  font-size: 0.9rem;
-}
-
-.cv-doc {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem 1.25rem;
-  scroll-margin-top: 6rem;
-  padding: 1.2rem 1.3rem;
-  border: 1px solid var(--home-border);
-  border-radius: 16px;
-  background: var(--home-surface);
-  box-shadow: var(--home-shadow);
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
 }
-
-.cv-doc + .cv-doc {
-  margin-top: 1rem;
+.page--cv .cv-doc__intro, .page--cv .cv-doc__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  line-height: 1.6;
+  padding-right: 10px;
+  color: #dceeff;
+  text-shadow: 0 1px 5px #000;
 }
-
-.cv-doc__icon {
+.page--cv .cv-doc__note { font-size: 15px; color: #c3d4ea; }
+.cv-doc {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 18px;
+  align-items: start;
+  flex-direction: column;
+}
+.cv-doc__icon, .locked-post__icon {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: var(--home-icon-bg);
-  color: var(--global-base-color);
-  font-size: 1.05rem;
+  border: 1px solid #80c0ea7a;
+  border-radius: 7px;
+  background: #4c779549;
+  color: #9bd4ff;
+  box-shadow: inset 0 0 12px #76acff30;
 }
-
 .page--cv .cv-doc__title {
-  margin: 0 0 0.2rem;
-  padding-bottom: 0;
-  border-bottom: 0;
-  color: var(--global-text-color);
-  font-size: 1.02rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.cv-doc__meta {
-  margin: 0 0 0.3rem;
-  color: var(--global-text-color-light);
-  font-size: 0.78rem;
-  letter-spacing: 0.01em;
-}
-
-.cv-doc__desc {
   margin: 0;
-  color: var(--global-text-color);
-  font-size: 0.88rem;
-  line-height: 1.55;
+  padding: 0;
+  color: #edf8ff;
+  border: 0;
+  font-size: 22px;
 }
-
-.cv-doc__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: flex-end;
+.page--cv .cv-doc__meta { margin: 8px 0 12px; color: #9cd9ff; font-size: 15px; }
+.page--cv .cv-doc__desc { margin: 0; font-size: 16px; }
+.cv-doc__actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 440px) {
+  .page--cv .cv-doc__actions .home-btn { font-size: 12px; padding-inline: 10px; }
 }
-
-.page--cv .cv-doc__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.95rem;
-  border: 1px solid var(--home-border);
-  border-radius: 999px;
-  background: var(--home-surface);
-  color: var(--global-text-color);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.page--cv .cv-doc__btn:hover,
-.page--cv .cv-doc__btn:focus-visible {
-  border-color: var(--global-base-color);
-  color: var(--global-base-color);
-  text-decoration: none;
-}
-
-.page--cv .cv-doc__btn--primary {
-  border-color: var(--global-base-color);
-  background: var(--global-base-color);
-  color: var(--global-bg-color);
-}
-
-.page--cv .cv-doc__btn--primary:hover,
-.page--cv .cv-doc__btn--primary:focus-visible {
-  border-color: var(--home-accent-strong);
-  background-color: var(--home-accent-strong);
-  color: #fff;
-}
-
-.cv-doc__note {
-  margin: 1.4rem 0 0;
-  color: var(--global-text-color-light);
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-
-@media (max-width: 48em) {
-  .cv-doc {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .cv-doc__actions {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-  }
-}
-
 @media print {
-  .cv-doc {
-    border: 0;
-    box-shadow: none;
-    padding: 0.6rem 0;
-  }
-
-  .cv-doc__actions,
-  .cv-doc__note {
-    display: none;
-  }
+  .cv-doc__actions, .cv-doc__note { display: none; }
 }
 
 /* --------------------------------------------------------------------------

@@ -9,40 +9,6 @@
 const PLOTLY_URL = "https://cdn.jsdelivr.net/npm/plotly.js@3.6.0/dist/plotly.min.js";
 const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
 
-const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
-let themeSetting;
-try {
-  themeSetting = localStorage.getItem('theme');
-} catch {
-  // Storage may be blocked. Keep the user's choice for this page.
-}
-
-function determineComputedTheme() {
-  if (themeSetting === 'dark' || themeSetting === 'light') return themeSetting;
-  return colorScheme.matches ? 'dark' : 'light';
-}
-
-function setTheme() {
-  const dark = determineComputedTheme() === 'dark';
-  if (dark) $('html').attr('data-theme', 'dark');
-  else $('html').removeAttr('data-theme');
-  $('#theme-icon').toggleClass('fa-moon', dark).toggleClass('fa-sun', !dark);
-  $('#theme-toggle a').attr('aria-pressed', String(dark));
-  $('meta[name="theme-color"]').attr('content',
-    getComputedStyle(document.body).backgroundColor);
-  if (window.Plotly) redrawPlotly();
-}
-
-function toggleTheme() {
-  themeSetting = determineComputedTheme() === 'dark' ? 'light' : 'dark';
-  try {
-    localStorage.setItem('theme', themeSetting);
-  } catch {
-    // The toggle still works when preferences cannot be saved.
-  }
-  setTheme();
-}
-
 // Defer the loading of Mermaid to only if there is a field on the page to be rendered
 let mermaidElements = document.querySelectorAll("pre>code.language-mermaid");
 if (mermaidElements.length > 0) {
@@ -52,7 +18,7 @@ if (mermaidElements.length > 0) {
     moduleScript.type = 'module';
     moduleScript.textContent = `
       import mermaid from '${MERMAID_URL}';
-      mermaid.initialize({startOnLoad:true, theme:'default'});
+      mermaid.initialize({startOnLoad:true, theme:'dark'});
       await mermaid.run({querySelector:'code.language-mermaid'});
     `;
     document.body.appendChild(moduleScript);
@@ -63,11 +29,7 @@ if (mermaidElements.length > 0) {
    Plotly integration script so that Markdown codeblocks will be rendered
    ========================================================================== */
 
-// Read the Plotly data from the code block, hide it, and render the chart as new node. This allows for the
-// JSON data to be retrieve when the theme is switched. The listener should only be added if the data is
-// actually present on the page.
-//
-// NOTE that plotlyDarkLayout and plotlyLightLayout will be exposed in the minimized file
+// Load Plotly only on pages containing chart data.
 let plotlyElements = document.querySelectorAll("pre>code.language-plotly");
 if (plotlyElements.length > 0) {
   document.addEventListener("readystatechange", function() {
@@ -93,7 +55,7 @@ if (plotlyElements.length > 0) {
         elem.parentElement.after(chartElement);
 
         // Set the theme for the plot and render it
-        const theme = (determineComputedTheme() === "dark") ? plotlyDarkLayout : plotlyLightLayout;
+        const theme = plotlyDarkLayout;
         if (jsonData.layout) {
           jsonData.layout.template = (jsonData.layout.template) ? { ...theme, ...jsonData.layout.template } : theme;
         } else {
@@ -107,42 +69,6 @@ if (plotlyElements.length > 0) {
     document.head.appendChild(script);
   });
 }
-
-function redrawPlotly() {
-  plotlyElements.forEach(function(elem) {
-    // Parse the Plotly JSON data
-    let jsonData = JSON.parse(elem.textContent);
-
-    // Get the Plotly node
-    let chartElement = $(elem).parent().next().get(0);
-
-    // Set the theme for the plot and render it
-    const theme = (determineComputedTheme() === "dark") ? plotlyDarkLayout : plotlyLightLayout;
-    if (jsonData.layout) {
-      jsonData.layout.template = (jsonData.layout.template) ? { ...theme, ...jsonData.layout.template } : theme;
-    } else {
-      jsonData.layout = { template: theme };
-    }
-    Plotly.react(chartElement, jsonData.data, jsonData.layout);
-  });
-}
-
-/* ==========================================================================
-   Actions that should occur when the page has been fully loaded
-   ========================================================================== */
-
-$('#theme-toggle a').removeAttr('aria-labelledby')
-  .attr({'aria-label': 'Dark mode', tabindex: 0})
-  .on('click', toggleTheme)
-  .on('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (!event.repeat) toggleTheme();
-    }
-  });
-setTheme();
-if (colorScheme.addEventListener) colorScheme.addEventListener('change', setTheme);
-else colorScheme.addListener(setTheme);
 
 const $follow = $('.author__urls-wrapper button');
 function showFollow(open) {

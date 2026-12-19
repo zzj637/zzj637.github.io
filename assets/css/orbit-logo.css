@@ -1,0 +1,48 @@
+/* The four fixed stars and the two orbital paths share the SVG's 50/120 radius. */
+.hero__monogram .orbit-electron,
+.hero__monogram .orbit-electron::before,
+.hero__monogram .orbit-electron::after,
+.hero__monogram::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero__monogram::after {
+  content: "";
+  --glint: radial-gradient(closest-side, #fff, #acebff9c 25%, #4f8dff00);
+  background:
+    var(--glint) center 0 / 9% 16.667%,
+    var(--glint) center 100% / 9% 16.667%,
+    var(--glint) 0 center / 16.667% 9%,
+    var(--glint) 100% center / 16.667% 9%;
+  background-repeat: no-repeat;
+  animation: compass-pulse 2.8s ease-in-out infinite alternate;
+  animation-play-state: var(--motion);
+}
+
+/* Mirroring the rotation keeps the four moving lights symmetric at every angle. */
+.hero__monogram .orbit-electron::before,
+.hero__monogram .orbit-electron::after {
+  content: "";
+  --light: radial-gradient(circle closest-side, #fff 14%, #bdf9ff 24%, #5ddaff9e 45%, #5f98ff00);
+  background:
+    var(--light) center top / 16.667% 16.667% no-repeat,
+    var(--light) center bottom / 16.667% 16.667% no-repeat;
+  animation: compass-orbit 14s linear -1.75s infinite;
+  animation-play-state: var(--motion);
+}
+
+.hero__monogram .orbit-electron::after {
+  animation-direction: reverse;
+}
+
+@keyframes compass-orbit {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes compass-pulse {
+  from { opacity: .25; }
+  to { opacity: 1; }
+}

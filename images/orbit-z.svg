@@ -1,37 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" fill="none">
   <title>Zijian Zhu</title>
   <defs>
-    <linearGradient id="ice" x1="0" y1="0" x2=".55" y2="1">
-      <stop stop-color="#ecffff"/><stop offset=".18" stop-color="#83edff"/>
-      <stop offset=".49" stop-color="#5bb0ff"/><stop offset=".8" stop-color="#7384fd"/>
-      <stop offset="1" stop-color="#d99fff"/>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#a6faff"/>
+      <stop offset=".44" stop-color="#63cfff"/>
+      <stop offset="1" stop-color="#b394ff"/>
     </linearGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#4ba5d2"/><stop offset=".26" stop-color="#c9ffff"/>
-      <stop offset=".33" stop-color="#4b9ddc"/><stop offset=".54" stop-color="#8ccfff"/>
-      <stop offset=".72" stop-color="#424093"/><stop offset=".96" stop-color="#f497ff"/>
+    <linearGradient id="prism" x2=".3" y2="1">
+      <stop stop-color="#f3ffff"/>
+      <stop offset=".22" stop-color="#98f5ff"/>
+      <stop offset=".48" stop-color="#50bcff"/>
+      <stop offset=".72" stop-color="#8689ff"/>
+      <stop offset="1" stop-color="#d5b9ff"/>
     </linearGradient>
-    <linearGradient id="plasma">
-      <stop stop-color="#aa95ff"/><stop offset=".4" stop-color="#747ed7" stop-opacity=".32"/>
-      <stop offset=".8" stop-color="#a8afff"/><stop offset="1" stop-color="#52d6ff"/>
-    </linearGradient>
-    <filter id="bloom" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="3.2"/>
+    <radialGradient id="halo">
+      <stop stop-color="#384586" stop-opacity=".16"/>
+      <stop offset=".74" stop-color="#325fb0" stop-opacity=".12"/>
+      <stop offset=".85" stop-color="#4c8aff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#6453eb" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.5"/>
     </filter>
-    <g id="orbits" stroke="url(#plasma)">
-      <ellipse cx="50" cy="50" rx="48" ry="15" transform="rotate(-32 50 50)"/>
-      <ellipse cx="50" cy="50" rx="47" ry="15" transform="rotate(32 50 50)"/>
-      <ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(-73 50 50)"/>
-      <ellipse cx="50" cy="50" rx="49" ry="18" opacity=".5" transform="rotate(-32 50 50)"/>
+    <g id="quarter">
+      <path d="M70.42 6.52 A54.5 54.5 0 0 1 113.48 49.58" stroke="#97c7ff" stroke-width=".95" opacity=".62"/>
+      <path d="M83 20.16 A46 46 0 0 1 99.84 37" stroke="#8be6ff" stroke-width="2" opacity=".88"/>
+      <path d="M60 0L62.1 7.9 69 10 62.1 12.1 60 20 57.9 12.1 51 10 57.9 7.9Z" fill="#b8e9ff"/>
+      <path d="M60 3V17M53 10H67" stroke="#fff" stroke-width="1.3"/>
     </g>
-    <path id="letter" d="M29 24H70V33L42 68H70V77H28V68L56 33H29Z"/>
+    <g id="compass">
+      <circle cx="60" cy="60" r="50" stroke="url(#light)" stroke-width="1.8"/>
+      <use xlink:href="#quarter"/>
+      <use xlink:href="#quarter" transform="rotate(90 60 60)"/>
+      <use xlink:href="#quarter" transform="rotate(180 60 60)"/>
+      <use xlink:href="#quarter" transform="rotate(270 60 60)"/>
+    </g>
+    <path id="letter" d="M31 29H85L89 33V42L51 78H89V91H35L31 87V78L69 42H31Z"/>
   </defs>
-  <use href="#orbits" stroke-width="3" filter="url(#bloom)"/>
-  <use href="#orbits" stroke-width="1.1"/>
-  <use href="#letter" fill="url(#ice)" stroke="url(#ice)" stroke-width="5" filter="url(#bloom)" opacity=".85"/>
-  <use href="#letter" fill="url(#glass)" stroke="url(#ice)" stroke-width="3" stroke-linejoin="round"/>
-  <use href="#letter" stroke="#dfffff" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M31 26H66L59 31H31ZM65 36L39 68L34 70L61 36Z" fill="#edffff" opacity=".55"/>
-  <path d="M31 75H68M33 68H41L68 33" stroke="#fff" stroke-width=".8" opacity=".65"/>
-  <g fill="#e3faff"><circle cx="12" cy="29" r="1.5"/><circle cx="87" cy="30" r="1.8"/><circle cx="37" cy="87" r="1.3"/></g>
+  <circle cx="60" cy="60" r="60" fill="url(#halo)"/>
+  <g filter="url(#bloom)">
+    <use xlink:href="#compass"/>
+    <use xlink:href="#letter" fill="url(#light)" stroke="url(#light)" stroke-width="4"/>
+  </g>
+  <use xlink:href="#compass"/>
+  <use xlink:href="#letter" fill="url(#prism)" stroke="#deffff" stroke-width="1.4"/>
+  <path d="M31 29H85L82 32H34ZM31 78L69 42 76 39 35 79Z" fill="white" opacity=".73"/>
+  <path d="M31 42V29L34 32V39H76L69 42ZM89 33V42L51 78 44 81 86 41V35Z" fill="#316dde" opacity=".8"/>
+  <path d="M44 81L51 78H89L86 81Z" fill="#f2e6ff"/>
+  <path d="M31 87L35 91H89V78L86 81V88H36Z" fill="#835edf"/>
+  <path d="M34 32H82M35 79L76 39M44 81H86" stroke="#f0ffff" stroke-opacity=".85"/>
 </svg>

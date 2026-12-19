@@ -6,6 +6,7 @@
 {% endif %}
 
 <div itemscope itemtype="http://schema.org/Person">
+  <a class="hero__monogram" href="{{ base_path }}/" aria-label="Home"><img src="{{ base_path }}/images/orbit-z.svg" width="68" height="68" alt=""><span class="orbit-electron"></span></a>
   <div class="author__content">
     <h3 class="author__name">{{ author.name }}</h3>
     {% if author.bio %}<p class="author__bio">{{ author.bio }}</p>{% endif %}

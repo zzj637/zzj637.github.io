@@ -20,7 +20,7 @@ redirect_from:
   - /blog/a-note-for-optimizer/en/
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,26 +29,19 @@ redirect_from:
 <link rel="canonical" href="{{ page.url | absolute_url }}">
 <meta property="og:title" content="A Note For Optimizer">
 <meta property="og:type" content="article">
-<script>
-(function () {
-  var stored;
-  try {
-    stored = localStorage.getItem('theme');
-  } catch (e) {}
-  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var theme = stored === 'dark' || stored === 'light' ? stored : (prefersDark ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
-})();
-</script>
 <link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}">
+{% include orbit-head.html %}
+<link rel="stylesheet" href="{{ '/assets/css/orbit-article.css' | relative_url }}">
 </head>
-<body>
+<body class="orbit article-orbit">
+{% include orbit-space.html %}
 <nav class="topbar" aria-label="Site navigation">
   <div class="topbar__inner">
     <a class="topbar__brand" href="{{ '/' | relative_url }}">Zijian Zhu</a>
     <div class="topbar__links">
       <a href="{{ '/year-archive/' | relative_url }}">All writing</a>
     </div>
+    {% include orbit-motion.html %}
   </div>
 </nav>
 
@@ -983,7 +976,7 @@ function drawEma() {
     context.setLineDash([]);
   }
 
-  context.font = '12px "Microsoft YaHei", system-ui, sans-serif';
+  context.font = '13px ' + getComputedStyle(plot).getPropertyValue('--mono').trim();
   context.fillStyle = '#4c5e55';
   for (const value of [-1, 0, 1]) {
     drawLine([[0, value], [totalSteps, value]], '#d6e2d7', 1);
@@ -1014,6 +1007,7 @@ function drawEma() {
 gammaInput.addEventListener('input', drawEma);
 new ResizeObserver(drawEma).observe(plot);
 drawEma();
+if (document.fonts) document.fonts.ready.then(drawEma);
 
 })();
 // Follow the reading position without changing the URL or browser history.

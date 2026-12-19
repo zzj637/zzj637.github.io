@@ -1,4 +1,4 @@
-// Transparent foreground for the homepage star field.
+// Transparent foreground for the star field.
 (() => {
   'use strict';
   const canvas = document.getElementById('orbit-sky');
@@ -121,11 +121,227 @@
     ctx.restore();
   }
 
+  // Bake the small, detailed surfaces at high resolution. Only the transforms,
+  // light levels and particle positions change while the scene is running.
+  function sprite(w, h, draw) {
+    const layer = document.createElement('canvas');
+    layer.width = w * 3;
+    layer.height = h * 3;
+    const g = layer.getContext('2d');
+    g.scale(3, 3);
+    const facet = (color, path) => {
+      g.fillStyle = color;
+      g.fill(new Path2D(path));
+    };
+    draw(g, facet);
+    return layer;
+  }
+
+  const cruiser = sprite(128, 44, (g, facet) => {
+    const alloy = g.createLinearGradient(0, 10, -1, 30);
+    ['#f5f3ff', '#bacde5', '#809ab8', '#495a7d', '#1f3050'].forEach(
+      (color, i) => alloy.addColorStop(i / 4, color));
+    // Far stabilizer, exposed keel, recessed drive bay.
+    facet('#1d2d50', 'M11 18 L28 12 20 3 44 5 77 18Z');
+    facet('#8093b3', 'M11 4 L20 1 51 5 36 8 12 6Z');
+    facet('#d1dfed', 'M11 4 L20 1 51 5 22 3Z');
+    facet('#101931', 'M1 16 L25 12 91 15 125 20 110 27 79 31 61 36 18 36 4 24Z');
+    facet('#263d62', 'M2 17 L39 13 25 23 1 22Z M15 30 L46 22 84 26 64 32 15 36Z');
+    facet('#6e8daa', 'M0 15 L22 12 35 13 13 16 1 17Z M14 30 L37 26 30 29 15 32Z');
+    // Silver upper shell and segmented bow armor.
+    facet(alloy, 'M9 16 L50 9 Q91 6 121 15 L127 18 124 22 109 26 87 28 66 24 26 27Z');
+    facet('#c1d1e4', 'M9 16 L49 9 Q90 6 121 15 L98 12 53 11 27 16Z');
+    facet('#eef6ff', 'M65 9 Q90 7 121 15 L91 11Z');
+    facet('#d7e5f4', 'M98 12 L121 15 126 18 111 16Z M108 20 L126 18 122 21 103 24Z');
+    facet('#2e3f60', 'M82 18 L108 21 123 21 115 24 91 25Z');
+    facet('#526585', 'M93 12 L100 20 118 17 126 18 103 22Z M79 12 L86 19 80 23 84 19Z');
+    facet('#0d1f3b', 'M16 22 L58 16 82 18 66 22 45 22 39 25 21 27Z');
+    facet('#344c72', 'M23 18 L54 12 72 12 52 14Z M26 24 L47 20 39 23Z');
+    facet('#172b48', 'M54 15 L66 10 79 11 85 15 77 17Z');
+    facet('#5392be', 'M56 14 L68 10 76 11 80 14 72 13Z');
+    facet('#d9f7ff', 'M61 12 L68 10 76 11 68 11Z');
+    facet('#375578', 'M16 16 L38 12 29 17 10 19Z M50 9 L42 15 40 13Z');
+    facet('#99bada', 'M28 17 L56 13 40 18Z M47 28 L76 22 67 26Z');
+    // Near nacelle and swept wing, with a narrow illuminated seam.
+    facet('#101c36', 'M15 30 L27 27 53 24 68 28 53 36 24 36 15 35Z');
+    facet(alloy, 'M16 30 L37 24 65 21 77 23 52 28 25 32Z');
+    facet('#94aecb', 'M18 30 L38 24 65 21 39 25Z');
+    facet('#273b5e', 'M52 27 L71 26 51 41 31 39Z');
+    facet('#7290ac', 'M31 39 L47 34 79 36 48 41Z');
+    facet('#b3c6d8', 'M31 39 L47 34 79 36 49 36Z');
+    facet('#152846', 'M32 39 L46 39 79 36 62 42 38 42Z');
+    facet('#8bdeff', 'M46 20 L65 18 58 20Z M90 25 L108 23 98 25Z');
+    for (let i = 0; i < 5; i++) {
+      g.fillStyle = '#b8e8ff';
+      g.fillRect(76 + 3 * i, 23 - i * 0.3, 1.3, 0.7);
+    }
+  });
+
+  const plume = sprite(115, 26, (g, facet) => {
+    const vapor = g.createLinearGradient(0, 0, 105, 0);
+    vapor.addColorStop(0, '#4577ff00');
+    vapor.addColorStop(0.65, '#428fff75');
+    vapor.addColorStop(0.93, '#58c6ff');
+    vapor.addColorStop(1, '#f3ffff');
+    g.filter = 'blur(6px)';
+    facet(vapor, 'M0 13 L103 10 105 13 103 16Z');
+    g.filter = 'none';
+    facet(vapor, 'M22 13 L103 11.5 105 13 103 14.5Z');
+    g.drawImage(blue, 92, 0, 24, 26);
+  });
+
+  const hero = document.querySelector('.page--home .hero');
+  const main = document.getElementById('main');
+  const footer = document.querySelector('.page__footer');
+  let lane, transit;
+  function fitScene() {
+    // Route the ships through an open band instead of behind an opaque card.
+    if (hero) {
+      const bottom = hero.getBoundingClientRect().bottom + window.scrollY;
+      lane = Math.min(height * 0.86, bottom + (width < 730 ? 20 : 29));
+    } else if (main) {
+      const top = main.getBoundingClientRect().top + window.scrollY;
+      const bottom = Math.max(...Array.from(main.children, el => el.getBoundingClientRect().bottom)) + window.scrollY;
+      const end = Math.min(height, footer ? footer.getBoundingClientRect().top + window.scrollY : height);
+      lane = end - bottom > 52 ? (bottom + end) / 2 : (52 + top) / 2;
+    } else {
+      lane = 68;
+    }
+    transit = width < 730 ? 31 : 46;
+  }
+
+  function flightX(seconds, origin, duration) {
+    const span = width + 250;
+    return (origin * width + 100 + seconds * span / duration) % span - 100;
+  }
+
+  function ship(origin, altitude, duration, size, opacity, direction) {
+    const px = flightX(time, origin, duration);
+    const bend = (px - origin * width) / (size * 0.64);
+    const py = altitude - size * 0.087 * Math.sin(bend);
+    ctx.save();
+    ctx.translate(direction > 0 ? px : width - px, py);
+    ctx.scale(direction * size / 128, size / 128);
+    ctx.rotate(-0.135 * Math.cos(bend));
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(cruiser, -64, -22, 128, 44);
+    const thrust = 0.96 + 0.04 * Math.sin(5 * time + duration);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.scale(thrust, 1);
+    ctx.drawImage(plume, -63 / thrust - 104, -17, 115, 26);
+    ctx.drawImage(plume, -49 / thrust - 104, -2, 115, 26);
+    ctx.restore();
+  }
+
+  function drawShips() {
+    if (width > 730 && lane > 130) ship(0.13, 65, 84, 42, 0.6, -1);
+    ship(0.72, lane - 12, 76, width > 730 ? 34 : 24, 0.55, 1);
+    ship(0.32, lane, transit, Math.min(110, Math.max(65, width * 0.087)), 1, 1);
+  }
+
+  const rock = sprite(30, 30, (g, facet) => {
+    facet('#3c435a', 'M2 10 L9 2 19 1 27 8 29 17 23 26 11 29 1 20Z');
+    facet('#b4b6cd', 'M2 10 L9 2 19 1 27 8 18 6 9 12Z');
+    facet('#7c7e93', 'M2 10 L9 12 10 23 1 20Z M18 6 L27 8 22 18 15 13Z');
+    facet('#1b2136', 'M9 12 L15 13 22 18 10 23Z M10 23 L29 17 23 26 11 29Z');
+    facet('#ccd5ec', 'M9 12 L18 6 15 13Z');
+  });
+  const ember = flare('255,163,90');
+  const cloud = sprite(150, 150, g => {
+    const fire = g.createRadialGradient(75, 75, 0, 75, 75, 75);
+    fire.addColorStop(0, '#ffffff');
+    fire.addColorStop(0.09, '#fff5d6');
+    fire.addColorStop(0.19, '#ffbf6bbd');
+    fire.addColorStop(0.43, '#fc7c5c57');
+    fire.addColorStop(1, '#c274fc00');
+    g.fillStyle = fire;
+    g.fillRect(0, 0, 150, 150);
+  });
+
+  // All event times are in simulation seconds, so pausing never skips a blast.
+  function collision(at) {
+    const shipX = flightX(at + 0.5, 0.32, transit) / width;
+    const u = shipX < 0.5 ? 0.63 + Math.random() * 0.12 : 0.23 + Math.random() * 0.16;
+    const particles = Array.from({ length: 42 }, (_, i) => ({
+      angle: Math.random() * tau,
+      speed: 20 + Math.random() * 85,
+      life: 0.65 + Math.random() * 1.6,
+      size: 4 + Math.random() * 8,
+      material: i % 6 === 0 ? rock : (i % 3 ? ember : blue)
+    }));
+    return { at, u, particles, tilt: (Math.random() - 0.5) * 0.32 };
+  }
+
+  function incoming(distance, radius, spin) {
+    ctx.save();
+    ctx.translate(-distance - radius * 0.8, 0);
+    ctx.scale(radius, radius);
+    ctx.drawImage(plume, -6, -0.85, 6, 1.7);
+    ctx.rotate(spin);
+    ctx.drawImage(rock, -1, -1, 2, 2);
+    ctx.restore();
+  }
+
+  function burst(age, particles) {
+    const heat = Math.min(1, age * 5) * (1 - clamp(age / 1.2));
+    const spread = 1 - Math.exp(-age * 1.6);
+    ctx.globalAlpha = heat;
+    ctx.drawImage(cloud, -75, -75, 150, 150);
+    ctx.drawImage(ember, -26, -26, 52, 52);
+    ctx.globalAlpha = 0.75 * Math.min(age * 7, 1) * (1 - clamp(age / 1.7));
+    ctx.strokeStyle = '#a5e2ff';
+    ctx.lineWidth = 2.5 - spread * 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 106 * spread, 29 * spread, 0, 0, tau);
+    ctx.stroke();
+    for (const { angle, speed, life, size, material } of particles) {
+      if (age >= life) continue;
+      const distance = speed * spread;
+      const fade = 1 - age / life;
+      ctx.globalAlpha = fade;
+      ctx.save();
+      ctx.rotate(angle);
+      if (material === rock) {
+        ctx.translate(distance, 0);
+        ctx.rotate(angle + age * 5);
+        ctx.drawImage(rock, -size / 3, -size / 3, size * 2 / 3, size * 2 / 3);
+      } else {
+        ctx.drawImage(material, distance - size * fade, -size / 2, 2 * size * fade, size);
+      }
+      ctx.restore();
+    }
+  }
+
+  let event;
+  function drawCollision() {
+    if (!event) event = collision(4.5 + Math.random() * 2);
+    const age = time - event.at;
+    if (age > 2.25) {
+      event = collision(event.at + 15 + Math.random() * 15);
+      return;
+    }
+    if (age < -2.1) return;
+    ctx.save();
+    ctx.translate(width * event.u, lane);
+    ctx.rotate(event.tilt);
+    const size = Math.min(1, width / 550);
+    ctx.scale(size, size);
+    if (age < 0) {
+      ctx.globalAlpha = clamp((age + 2.1) * 2.5);
+      incoming(-age * 91, 8, age * 1.8);
+      ctx.rotate(Math.PI);
+      incoming(-age * 128, 5, -age * 2.4);
+    } else burst(age, event.particles);
+    ctx.restore();
+  }
+
   function paint() {
     ctx.clearRect(0, 0, width, height);
     drawStars();
     drawOrbits();
     drawMeteor();
+    drawCollision();
+    drawShips();
   }
 
   function tick(now) {
@@ -148,13 +364,18 @@
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2200000 / (w * h)));
-    if (width === w && height === h && scale === ratio) return;
+    if (width === w && height === h && scale === ratio) {
+      fitScene();
+      if (!enabled && width && height) paint();
+      return;
+    }
     width = w;
     height = h;
     scale = ratio;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    fitScene();
     if (width && height) paint();
     sync();
   }
@@ -173,6 +394,8 @@
   window.addEventListener('scroll', dimOnScroll, { passive: true });
   dimOnScroll();
   const control = document.querySelector('.orbit-motion');
+  const pauseKey = 'orbit-paused';
+  let paused = false;
   function setMotion(playing) {
     enabled = playing;
     document.body.style.setProperty('--motion', enabled ? 'running' : 'paused');
@@ -185,15 +408,34 @@
     sync();
   }
   if (control) {
-    control.addEventListener('click', () => setMotion(!enabled));
+    control.addEventListener('click', () => {
+      paused = enabled;
+      setMotion(!paused);
+      try {
+        if (paused) sessionStorage.setItem(pauseKey, '1');
+        else sessionStorage.removeItem(pauseKey);
+      } catch { /* Keep the control functional with storage blocked. */ }
+    });
   }
   function preferenceChanged() {
-    setMotion(!reduced.matches);
+    setMotion(!reduced.matches && !paused);
+  }
+  function readPreference() {
+    try {
+      paused = sessionStorage.getItem(pauseKey) === '1';
+    } catch { /* Keep this page's choice. */ }
+    preferenceChanged();
   }
   if (reduced.addEventListener) reduced.addEventListener('change', preferenceChanged);
   else reduced.addListener(preferenceChanged);
-  preferenceChanged();
+  window.addEventListener('pageshow', e => { if (e.persisted) readPreference(); });
+  readPreference();
   window.addEventListener('resize', resize);
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    if (hero) observer.observe(hero);
+  }
+  if (document.fonts) document.fonts.ready.then(resize);
   resize();
 })();

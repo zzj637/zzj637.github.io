@@ -5,16 +5,16 @@ layout: compress
 {% include base_path %}
 
 <!doctype html>
-<html lang="{{ site.locale | slice: 0,2 }}" class="no-js"{% if site.site_theme == "dark" %} data-theme="dark"{% endif %}>
+<html lang="{{ site.locale | slice: 0,2 }}" class="no-js" data-theme="dark">
   <head>
     {% include head.html %}
     {% include head/custom.html %}
   </head>
 
-  <body{% if page.home %} class="home"{% endif %}>
+  <body class="orbit {% if page.home %}home{% else %}orbit-page{% endif %}">
 
     {% include browser-upgrade.html %}
-    {% if page.home %}<div class="orbit-space" aria-hidden="true"><canvas id="orbit-sky"></canvas></div>{% endif %}
+    {% include orbit-space.html %}
     {% include masthead.html %}
 
     {{ content }}
