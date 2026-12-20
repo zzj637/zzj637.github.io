@@ -3,7 +3,6 @@
   'use strict';
   const home = 'https://zzj637.github.io';
   const api = 'https://zijian-orbit-visitors.mobilelatch32.chatgpt.site/api/';
-  const directory = new URL('orbit-cities.json', document.currentScript.src);
   const texture = new URL('../../images/orbit-earth.webp', document.currentScript.src);
   const logo = document.querySelector('button.hero__monogram');
   const actions = document.querySelector('.hero__actions');
@@ -38,19 +37,9 @@
             <button type="button" class="vg-spin" aria-label="Pause rotation">Ⅱ</button>
             <span class="vg-hint">Drag to rotate</span>
           </div>
-          <div class="vg-pins"></div>
-          <details class="vg-share">
-            <summary>Share my city</summary>
-            <p class="vg-note">Choose a city to add a permanent public pin. No GPS or street address. Pins do not add visits.</p>
-            <input type="search" placeholder="City name in English or Pinyin" aria-label="Search cities" maxlength="60" autocomplete="off">
-            <div class="vg-options"></div>
-            <span class="vg-result vg-note" role="status"></span>
-            <button type="button" class="vg-send vg-confirm" hidden>Publish city pin</button>
-            <p class="vg-note">City data from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-          </details>
           <h3 class="vg-regions-label">Cities &amp; regions</h3>
           <div class="vg-regions"></div>
-          <p class="vg-note">Approximate network location per session. Older visits and some networks show only a country. No IP addresses are stored in the visitor database.</p>
+          <p class="vg-note">Approximate network location per session. Blue dots show estimated city or regional locations. Gold dots show country-only visits. No IPs stored in visit counts. <a href="https://db-ip.com/" rel="noopener" target="_blank">IP Geolocation by DB-IP</a>.</p>
         </section>
         <section class="vg-book" aria-labelledby="vg-book-title">
           <div class="vg-line">
@@ -139,14 +128,14 @@
 
   function markers(ctx, radius, now) {
     const tilt = latitude * radians;
-    for (const {region} of [...pins, ...regions]) {
+    for (const {region} of regions) {
       if (!coords[region]) continue;
       const lat = coords[region][0]*radians, dl = (coords[region][1]-longitude)*radians;
       const z = Math.cos(lat)*Math.cos(dl), y = Math.sin(lat);
       if (z * Math.cos(tilt) + y * Math.sin(tilt) < .05) continue;
       const px = radius*(1 + Math.cos(lat)*Math.sin(dl));
       const py = radius*(1 - (y * Math.cos(tilt) - z * Math.sin(tilt)));
-      const color = selected === region ? '#fff094' : region.startsWith('g') ? '#70ebff' : '#ffba5f';
+      const color = selected === region ? '#fff094' : places.has(region) ? '#70ebff' : '#ffba5f';
       const r = turning ? 9 + 5*Math.sin(now/460)**2 : 10;
       ctx.save();
       ctx.fillStyle = '#fffce3';
@@ -333,83 +322,6 @@
     link.rel = 'noopener noreferrer';
     form.replaceChildren(link);
   }
-  let catalog, candidate, pins = [];
-  const share = $('.vg-share'), search = $('.vg-share input'), options = $('.vg-options');
-  const publish = $('.vg-confirm'), result = $('.vg-result');
-  share.hidden = !online;
-  function loadCities() {
-    if (!catalog) catalog = fetch(directory).then(r=>r.json()).catch(error=>{ catalog = null; throw error; });
-    return catalog;
-  }
-  function cityLabel([city, province, country]) {
-    return [...new Set([city, province, displayName(country)].filter(Boolean))].join(', ');
-  }
-  function showPins(ids, cities) {
-    const list = $('.vg-pins');
-    list.replaceChildren();
-    pins = [];
-    for (const id of ids) {
-      if (!Object.hasOwn(cities,id)) continue;
-      const city = cities[id];
-      places.set(id, cityLabel(city));
-      coords[id] = city.slice(3);
-      pins.push({region:id});
-      const button = node('button',displayName(id),'vg-region');
-      button.type = 'button';
-      button.dataset.region = id;
-      button.setAttribute('aria-pressed',selected === id);
-      button.onclick = ()=>locate(id);
-      list.append(button);
-    }
-    if (pins.length) list.prepend(node('h3','Shared city pins','vg-regions-label'));
-    paint();
-  }
-  share.ontoggle = () => {
-    if (share.open) loadCities().catch(()=>{ result.textContent = 'City list unavailable. Try searching again.'; });
-  };
-  search.oninput = async () => {
-    candidate = null;
-    publish.hidden = true;
-    options.replaceChildren();
-    const q = search.value.trim().toLowerCase();
-    result.textContent = q.length < 2 ? 'Type at least two letters.' : 'Searching…';
-    if (q.length < 2) return;
-    try {
-      const cities = await loadCities();
-      if (q !== search.value.trim().toLowerCase()) return;
-      options.replaceChildren();
-      for (const id in cities) {
-        if (!cities[id][0].toLowerCase().startsWith(q)) continue;
-        const label = cityLabel(cities[id]);
-        const button = node('button',label,'vg-region');
-        button.type = 'button';
-        button.onclick = () => {
-          candidate = id;
-          options.replaceChildren();
-          result.textContent = label;
-          publish.hidden = false;
-        };
-        options.append(button);
-        if (options.childElementCount === 8) break;
-      }
-      result.textContent = options.childElementCount ? '' : 'No matches. Try a nearby city.';
-    } catch { result.textContent = 'City list unavailable. Try again.'; }
-  };
-  publish.onclick = async () => {
-    const id = candidate;
-    if (!id || publish.disabled) return;
-    publish.disabled = search.disabled = true;
-    try {
-      await request('pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
-      const cities = await loadCities();
-      showPins([...new Set([id,...pins.map(p=>p.region)])], cities);
-      locate(id);
-      result.textContent = 'Shared ' + displayName(id);
-      publish.hidden = true;
-      search.value = '';
-    } catch { result.textContent = 'Could not share the pin. Try again.'; }
-    finally { publish.disabled = search.disabled = false; }
-  };
   let visit, loaded = false, revision = 0;
   function countVisit() {
     if (!online || !actions || navigator.webdriver || document.visibilityState !== 'visible' || visit) return;
@@ -447,10 +359,13 @@
       regions.sort((a,b)=>Number(places.has(b.region))-Number(places.has(a.region)) || b.count-a.count);
       messages = data.messages;
       showRegions(); showMessages();
+      const center = regions.find(r=>places.has(r.region) && coords[r.region]);
+      if (!loaded && !dragging && !selected && center) {
+        longitude = coords[center.region][1];
+        latitude = coords[center.region][0];
+        paint();
+      }
       loaded = true;
-      if (data.pins?.length) loadCities().then(cities=>{
-        if (id === revision) showPins([...new Set([...data.pins,...pins.map(p=>p.region)])], cities);
-      }).catch(()=>{ $('.vg-pins').textContent = 'City pins unavailable. Try Refresh.'; });
       if ($('.vg-status').hasAttribute('data-error')) status('');
     } catch {
       if (!loaded) {

@@ -1,0 +1,1 @@
+IP Geolocation by DB-IP https://db-ip.com/ - DB-IP City Lite via https://github.com/sapics/ip-location-db - CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ - Converted to compressed network ranges, grouped city labels and rounded coordinates.
