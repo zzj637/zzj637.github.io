@@ -47,17 +47,30 @@ body.orbit {
   background: var(--space);
 }
 
+body.orbit {
+  --deep-sky: url("../../images/orbit-deepspace-2048.webp");
+}
+@media (min-width: 1700px), (min-width: 900px) and (min-resolution: 1.5dppx) {
+  body.orbit { --deep-sky: url("../../images/orbit-deepspace-4096.webp"); }
+}
 .orbit-space::before {
   content: "";
   position: absolute;
   inset: 0 -1% auto;
-  height: clamp(626px, 54vw, 730px);
+  height: clamp(626px, 55vw, 1080px);
   background:
     linear-gradient(180deg, #0b172631, #0f162d35 40%, #10182886 63%, var(--space) 96%),
-    url("../../images/orbit-galaxy.webp") 50% 54% / cover no-repeat;
+    var(--deep-sky) 50% 49% / cover no-repeat;
   animation: drift 28s ease-in-out infinite alternate;
   animation-play-state: var(--motion);
   transition: opacity .45s;
+}
+@media (min-width: 1050px) {
+  /* Keep the galactic core in the gap between the profile and downloads. */
+  .home .orbit-space::before {
+    height: clamp(848px, 55vw, 1080px);
+    background-position: center, center calc(380px - max(382px, 25.82vw));
+  }
 }
 /* Fine star clusters continue below the galactic core on tall screens. */
 .orbit-space::after {
@@ -66,7 +79,7 @@ body.orbit {
   inset: -3%;
   background: url("../../images/orbit-nebula.webp") center / cover no-repeat;
   mix-blend-mode: screen;
-  opacity: .68;
+  opacity: .48;
   animation: nebula-drift 59s ease-in-out infinite alternate;
   animation-play-state: var(--motion);
   transition: opacity .55s ease;
@@ -81,7 +94,7 @@ body.orbit {
 
 @keyframes drift {
   from { transform: scale(1.01) translate(-.6%, 0); }
-  to { transform: scale(1.055) translate(1%, -1%); }
+  to { transform: scale(1.028) translate(1%, -1%); }
 }
 
 #orbit-sky { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .8; }
@@ -227,7 +240,7 @@ body.orbit {
     linear-gradient(105deg, var(--shade) 1%, rgb(34 50 78 / 50%) 62%, rgb(27 45 74 / 60%) 84%, var(--shade) 100%);
   border-radius: 1.9% / 8%;
   clip-path: polygon(0 0,16.8% 0,18% 3%,82% 3%,83.2% 0,100% 0,100% 100%,83.2% 100%,82% 97%,18% 97%,16.8% 100%,0 100%);
-  backdrop-filter: blur(2px);
+  backdrop-filter: none;
 }
 .hero::after {
   background:
@@ -669,7 +682,7 @@ body.orbit {
 }
 @media (max-width: 730px) {
   .orbit #main { margin-top: 20px; margin-bottom: 38px; }
-  .orbit-space::before { background-position: 63% 50%; }
+  .orbit-space::before { background-position: 58% 50%; }
   .home-grid--2, .home-about { grid-template-columns: 1fr; gap: 16px; }
   .hero { grid-template-columns: 68px 1fr; align-items: center; padding: 30px 23px; gap: 16px 12px; }
   .hero__content { display: contents; }

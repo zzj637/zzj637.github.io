@@ -584,7 +584,7 @@
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2200000 / (w * h)));
+    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4800000 / (w * h)));
     if (width === w && height === h && scale === ratio) {
       fitScene();
       if (!enabled && width && height) paint();

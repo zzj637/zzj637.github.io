@@ -153,8 +153,8 @@ dialog.vg-modal {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: url("../../images/orbit-galaxy.webp") center / cover;
-  opacity: .12;
+  background: var(--deep-sky) center / cover;
+  opacity: .18;
   mask-image: radial-gradient(ellipse at 50% 45%,black,transparent 74%);
 }
 .vg-book { border-left: 1px solid #5980a94d; background: #0b162a50; }
