@@ -186,9 +186,9 @@ dialog.vg-modal {
 .vg-disc canvas:active { cursor: grabbing; }
 .vg-tools { justify-content: center; margin: 9px 0 20px; }
 .vg-modal .vg-hint, .vg-modal .vg-note, .vg-post time, .vg-modal .vg-count, .vg-modal .vg-status { color: #abc3df; font-size: 14px; line-height: 1.5; }
-.vg-modal .vg-hint { text-align: center; }
+.vg-modal .vg-hint { overflow-wrap:anywhere; text-align: center; }
 .vg-regions { display:flex; flex-wrap:wrap; gap: 7px; max-height: 98px; margin: 10px 0; overflow-y:auto; }
-.vg-modal .vg-region { color:#e4efff; background: #1c3352; border:1px solid #416488; padding: 5px 10px; font-size: 14px; border-radius: 6px; }
+.vg-modal .vg-region { max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left; justify-content:space-between; color:#e4efff; background: #1c3352; border:1px solid #416488; padding: 5px 10px; font-size: 14px; border-radius: 6px; }
 .vg-region b { color:#91e4ff; }
 .vg-modal .vg-region[aria-pressed=true] { border-color: #8feaff; background:#215776; }
 .vg-modal .vg-region:disabled { cursor: default; opacity: 1; }
@@ -247,3 +247,13 @@ dialog.vg-modal {
 }
 @media (prefers-reduced-motion: reduce) { .hero__monogram { transition: none; } }
 @media print { .vg-trigger, .vg-modal { display:none!important; } }
+
+.vg-modal .vg-share { margin:10px 0 16px; }
+.vg-share summary, .vg-share a { cursor:pointer; color:#90eaff; }
+.vg-modal .vg-share input { width:100%; min-width:0; margin:8px 0; }
+.vg-modal .vg-confirm[hidden] { display:none; }
+.vg-modal .vg-confirm { margin:8px 0; }
+.vg-result { display:block; }
+.vg-pins, .vg-options { display:flex; gap:6px; flex-wrap:wrap; max-height:128px; overflow:auto; }
+.vg-pins .vg-regions-label { width:100%; }
+.vg-pins .vg-region { border-color:#53c7df; color:#a7faff; }
