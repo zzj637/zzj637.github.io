@@ -324,7 +324,7 @@
   }
   let visit, loaded = false, revision = 0;
   function countVisit() {
-    if (!online || !actions || navigator.webdriver || document.visibilityState !== 'visible' || visit) return;
+    if (!online || navigator.webdriver || document.visibilityState !== 'visible' || visit) return;
     const key = 'orbit-home-visit';
     // Reserve the tab before starting the keepalive request. A rapid reload
     // can finish navigation before the first response comes back.
@@ -352,14 +352,16 @@
     if (!loaded) $('.vg-total').textContent = 'Connecting…';
     countVisit();
     try {
-      await visit;
+      const current = await visit;
       const data = await request('summary');
       if (id !== revision) return;
       regions = (data.locations || data.regions).map(locationRow);
       regions.sort((a,b)=>Number(places.has(b.region))-Number(places.has(a.region)) || b.count-a.count);
       messages = data.messages;
       showRegions(); showMessages();
-      const center = regions.find(r=>places.has(r.region) && coords[r.region]);
+      const here = JSON.stringify(current?.location);
+      const center = regions.find(r=>r.region === here && coords[here]) ||
+        regions.find(r=>places.has(r.region) && coords[r.region]);
       if (!loaded && !dragging && !selected && center) {
         longitude = coords[center.region][1];
         latitude = coords[center.region][0];
