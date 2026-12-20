@@ -217,6 +217,101 @@
     return layer;
   }
 
+  // Build the bands and shadows once. Split each ring at the equator so
+  // the front arc passes over the planet and the far arc passes behind it.
+  const giant = sprite(210, 110, g => {
+    g.translate(105, 55);
+    g.rotate(-.34);
+    const rim = g.createRadialGradient(0, 0, 30, 0, 0, 53);
+    rim.addColorStop(0, '#7ccaff78');
+    rim.addColorStop(.34, '#4a8fff32');
+    rim.addColorStop(1, '#635aff00');
+    g.fillStyle = rim;
+    g.fillRect(-54, -54, 108, 108);
+    function rings(start) {
+      const ice = g.createLinearGradient(-92, 0, 92, 0);
+      ice.addColorStop(0, '#779fd9');
+      ice.addColorStop(.23, '#d5e8ff');
+      ice.addColorStop(.52, '#87acf0');
+      ice.addColorStop(.72, '#495482');
+      ice.addColorStop(1, '#9996e6');
+      g.strokeStyle = ice;
+      for (let k=0; k<100; k++) {
+        const r = 43 + k*.5;
+        if ((k > 57 && k < 63) || (k > 84 && k < 90)) continue;
+        g.lineWidth = .5 + .3 * Math.cos(k*1.36);
+        g.globalAlpha = .28 + .24 * Math.cos(k*.71) + (k > 20 && k < 58 ? .24 : .06);
+        g.beginPath();
+        g.ellipse(0, 0, r, r*.23, 0, start, start+Math.PI);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    rings(Math.PI);
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, 35, 0, tau);
+    g.clip();
+    const atmosphere = g.createLinearGradient(0,-35,0,35);
+    ['#acd6fb','#6688c8','#a3b4e8','#717cc2','#a692ca','#4b528c','#696db0'].forEach(
+      (color,i) => atmosphere.addColorStop(i/6,color));
+    g.fillStyle = atmosphere;
+    g.fillRect(-36,-36,72,72);
+    for (let i=-38; i<38; i+=.58) {
+      g.strokeStyle = i%3 > 1 ? '#a6eeff45' : '#222e5a55';
+      g.lineWidth = .72 + .3*Math.sin(i*9);
+      g.beginPath();
+      g.moveTo(-36,i);
+      g.quadraticCurveTo(5,i+11+1.3*Math.sin(i*.6),36,i);
+      g.stroke();
+    }
+    const shade = g.createRadialGradient(-26,-20,5,-23,-13,53);
+    shade.addColorStop(0, '#aff1ff62');
+    shade.addColorStop(.29, '#35488354');
+    shade.addColorStop(.63, '#0d1639d7');
+    shade.addColorStop(1, '#020c26');
+    g.fillStyle = shade;
+    g.fillRect(-36,-36,72,72);
+    g.lineWidth = 5;
+    g.strokeStyle = '#050e2e66';
+    g.beginPath();
+    g.ellipse(0, 4, 56, 12, 0, 0, Math.PI);
+    g.stroke();
+    g.strokeStyle = '#c0efff';
+    g.lineWidth = 1.8;
+    g.beginPath();
+    g.arc(0, 0, 35, 2.91, 5.13);
+    g.stroke();
+    g.restore();
+    rings(0);
+  });
+
+  function drawPlanet() {
+    const compact = width < 730;
+    const size = hero ? (compact ? 80 : 136) : Math.min(206, width*.24);
+    const px = width * (compact ? .8 : .845) + x * .45 + size*.07*Math.sin(time*.13);
+    const altitude = hero ? lane + (compact ? -1 : 4) : cv && !compact ? lane - 36 : height*.64;
+    const py = altitude + y*.38 + 3*Math.cos(time*.16);
+    const moon = time*.23;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(size/210, size/210);
+    ctx.globalAlpha = .85;
+    ctx.drawImage(giant, -105, -55, 210, 110);
+    ctx.rotate(-.34);
+    if (Math.sin(moon)>0 || Math.abs(Math.cos(moon))>.3) {
+      ctx.translate(109*Math.cos(moon),32*Math.sin(moon));
+      const phase = ctx.createRadialGradient(-2,-3,0,0,0,5);
+      phase.addColorStop(0,'#e7faff');
+      phase.addColorStop(1,'#223254');
+      ctx.fillStyle = phase;
+      ctx.beginPath();
+      ctx.arc(0,0,5,0,tau);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   const cruiser = sprite(128, 44, (g, facet) => {
     const alloy = g.createLinearGradient(0, 10, -1, 30);
     ['#f5f3ff', '#bacde5', '#809ab8', '#495a7d', '#1f3050'].forEach(
@@ -271,6 +366,7 @@
   });
 
   const hero = document.querySelector('.page--home .hero');
+  const cv = document.querySelector('.page--cv');
   const main = document.getElementById('main');
   const footer = document.querySelector('.page__footer');
   let lane, transit;
@@ -307,6 +403,10 @@
     ctx.drawImage(cruiser, -64, -22, 128, 44);
     const thrust = 0.96 + 0.04 * Math.sin(5 * time + duration);
     ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = opacity * (.22 + .78 * Math.max(0,Math.cos(3*time + duration)) ** 12);
+    ctx.drawImage(blue, -2, -16, 22, 17);
+    ctx.drawImage(violet, -45, 10, 17, 14);
+    ctx.globalAlpha = opacity;
     ctx.scale(thrust, 1);
     ctx.drawImage(plume, -63 / thrust - 104, -17, 115, 26);
     ctx.drawImage(plume, -49 / thrust - 104, -2, 115, 26);
@@ -458,6 +558,7 @@
     ctx.clearRect(0, 0, width, height);
     drawStars();
     drawOrbits();
+    drawPlanet();
     drawMeteor();
     drawCollision();
     drawShips();

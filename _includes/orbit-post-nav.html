@@ -1,0 +1,24 @@
+<nav class="post-adjacent" aria-label="Post navigation">
+  {% if page.previous %}
+  <a class="post-adjacent__item" href="{{ page.previous.url | relative_url }}" rel="prev">
+    <span class="post-adjacent__label">Previous</span>
+    <span class="post-adjacent__title">{{ page.previous.title | strip_html | escape }}</span>
+  </a>
+  {% else %}
+  <span class="post-adjacent__item is-empty">
+    <span class="post-adjacent__label">Previous</span>
+    <span class="post-adjacent__title">No older post</span>
+  </span>
+  {% endif %}
+  {% if page.next %}
+  <a class="post-adjacent__item post-adjacent__item--next" href="{{ page.next.url | relative_url }}" rel="next">
+    <span class="post-adjacent__label">Next</span>
+    <span class="post-adjacent__title">{{ page.next.title | strip_html | escape }}</span>
+  </a>
+  {% else %}
+  <span class="post-adjacent__item post-adjacent__item--next is-empty">
+    <span class="post-adjacent__label">Next</span>
+    <span class="post-adjacent__title">No newer post</span>
+  </span>
+  {% endif %}
+</nav>
