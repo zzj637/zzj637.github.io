@@ -48,10 +48,10 @@ body.orbit {
 }
 
 body.orbit {
-  --deep-sky: url("../../images/orbit-deepspace-2048.webp");
+  --deep-sky: url("../../images/orbit-vista-2048.webp");
 }
 @media (min-width: 1700px), (min-width: 900px) and (min-resolution: 1.5dppx) {
-  body.orbit { --deep-sky: url("../../images/orbit-deepspace-4096.webp"); }
+  body.orbit { --deep-sky: url("../../images/orbit-vista-4096.webp"); }
 }
 .orbit-space::before {
   content: "";
@@ -61,6 +61,7 @@ body.orbit {
   background:
     linear-gradient(180deg, #0b172631, #0f162d35 40%, #10182886 63%, var(--space) 96%),
     var(--deep-sky) 50% 49% / cover no-repeat;
+  translate: var(--camera-x, 0px) var(--camera-y, 0px);
   animation: drift 28s ease-in-out infinite alternate;
   animation-play-state: var(--motion);
   transition: opacity .45s;
@@ -97,7 +98,7 @@ body.orbit {
   to { transform: scale(1.028) translate(1%, -1%); }
 }
 
-#orbit-sky { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .8; }
+#orbit-sky { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .96; }
 .orbit #main, .orbit .masthead, .orbit .page__footer { animation: none; }
 .orbit #main { width: var(--wrap); max-width: none; padding: 0; margin: 32px auto 60px; }
 #main > .page--home { width: 100%; float: none; padding: 0; counter-reset: section; }
@@ -468,7 +469,7 @@ body.orbit {
   letter-spacing: .09em;
   margin: 0 0 13px;
   color: #f5faff;
-  text-shadow: 0 1px 6px #000, 0 0 9px #0c1d38;
+  text-shadow: 0 1px 3px #020916, 0 0 5px #020916, 0 0 9px #0c1d38;
 }
 .home-section__title::before { content: counter(section, decimal-leading-zero); color: #8cd0ff; }
 .home-section__title::after {

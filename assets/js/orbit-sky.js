@@ -286,6 +286,108 @@
     rings(0);
   });
 
+  // Terrain is independent of the far sky. Its sunrise follows the limb as
+  // the viewpoint moves, including on touch devices when the reader scrolls.
+  const horizon = new Image();
+  horizon.src = new URL('../../images/orbit-horizon.webp', document.currentScript.src).href;
+  horizon.onload = () => { if (width && height && !enabled) paint(); };
+  let dolly = 0;
+  const sun = sprite(160,160,g=>{
+    const light = g.createRadialGradient(80,80,0,80,80,80);
+    for (const [offset,color] of [[0,'#fff'],[.047,'#fffde9'],[.095,'#fff0ceec'],[.19,'#ffae83a0'],[.39,'#ff826533'],[.69,'#e484770e'],[1,'#ff958100']]) light.addColorStop(offset,color);
+    g.fillStyle=light;
+    g.fillRect(0,0,160,160);
+  });
+
+  function drawHorizon() {
+    if (!horizon.naturalWidth) return;
+    const small = width < 730;
+    const radius = Math.min(640, Math.max(200,width*.31)) * (1+.032*Math.sin(time*.085));
+    const angle = (small ? -1.10 : -1.19) + .035*Math.sin(time*.095);
+    const cx = -radius*(small ? .23 : .19) + x*1.18 + radius*.035*Math.sin(time*.12);
+    const cy = (hero ? lane : Math.min(height*.5,390)) + radius*(small ? .84 : .88) + y*.67 - dolly*26;
+    const edge = radius*1090/925;
+    const light = .74+.24*Math.sin(time*.21);
+    ctx.save();
+    ctx.globalAlpha = 1 - dolly*.48;
+    ctx.translate(cx,cy);
+    ctx.rotate(.047*Math.sin(time*.068));
+    ctx.drawImage(horizon,-edge,-edge,edge*2,edge*2);
+    const distance = radius-4+6*light;
+    ctx.translate(distance*Math.cos(angle),distance*Math.sin(angle));
+    ctx.rotate(-.047*Math.sin(time*.068));
+    ctx.globalCompositeOperation = 'lighter';
+    const size = small ? 92 : Math.min(234,radius*.54);
+    ctx.globalAlpha = light * (1-dolly*.82);
+    ctx.drawImage(sun,-size/2,-size/2,size,size);
+    ctx.drawImage(blue,-size*.85,-size*.038,size*1.7,size*.076);
+    ctx.drawImage(sun,-size*.27,-size*.048,size*.54,size*.096);
+    ctx.globalAlpha = .18*light;
+    ctx.drawImage(violet,size*.35,0,size*.33,size*.33);
+    ctx.restore();
+  }
+
+  // Small height fields give the passing rocks irregular silhouettes,
+  // shadowed craters and ridges lit from the direction of the galaxy.
+  function rubble(seed) {
+    const n=112;
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    const terrain=new Float32Array(n*n);
+    const tex=document.createElement('canvas');
+    tex.width=tex.height=n;
+    const g=tex.getContext('2d'), img=g.createImageData(n,n);
+    const pits=Array.from({length:13},()=>[random()*1.5-.75,random()*1.5-.75,.05+random()*.21]);
+    const phase=random()*tau;
+    for(let i=0;i<n*n;i++){
+      const u=(i%n-56)/54,v=(Math.floor(i/n)-56)/(35+5*Math.sin(phase));
+      const a=Math.atan2(v,u);
+      const rim=.78+.09*Math.sin(3*a+phase)+.052*Math.cos(7*a)+.028*Math.sin(17*a+phase)+random()*.025;
+      const d=rim*rim-u*u-v*v;
+      if(d<=0) continue;
+      let h=Math.sqrt(d)+.044*Math.cos(21*u+8*v)*Math.sin(13*v)+.06*random();
+      for(const [x,y,r] of pits) {
+        const q=((u-x)**2+(v-y)**2)/(r*r);
+        if(q<1.4) h+=r*(.18*Math.exp(-20*(q-.86)**2)-.65*Math.max(0,1-q));
+      }
+      terrain[i]=Math.max(.001,h);
+    }
+    for(let i=n;i<n*n-n;i++){
+      if(!terrain[i]) continue;
+      const dx=(terrain[i-1]-terrain[i+1])*16,dy=(terrain[i-n]-terrain[i+n])*16;
+      const shine=clamp((-.86*dx-.5*dy-.12)/Math.hypot(dx,dy,1));
+      const v=shine**1.4*clamp(1.4-terrain[i]*1.43);
+      img.data.set([8+165*v,13+185*v,27+219*v,255],i*4);
+    }
+    g.putImageData(img,0,0);
+    return tex;
+  }
+  const debris = [37,251,509,97].map(rubble);
+  function flyThrough() {
+    const small=width<730;
+    const span=small?20:38;
+    ctx.save();
+    for(let i=0;i<span;i++) {
+      // Perspective divide: close fragments accelerate toward the frame edges.
+      const progress=(i*.618034+time*(.012+.002*(i%4)))%1;
+      const z=2.9-2.48*progress;
+      const side=i%2?1:-1;
+      const u=(.53+side*.37/z);
+      const v=(.48+Math.sin(i*14.97+.28)*.33/z);
+      const px=width*u + 2*x/z;
+      const py=height*v + (y*2-35*dolly)/z;
+      const size=(small ? .62 : 1)*(i%5===0?57:8+(i*7)%22)/z;
+      if(px < -size || px>width+size || py < -size || py>height+size) continue;
+      ctx.save();
+      ctx.translate(px,py);
+      ctx.scale(side,1);
+      ctx.rotate(.55*Math.sin(i+time*.22));
+      ctx.globalAlpha=clamp(progress*4)*(.87-.17*z);
+      ctx.drawImage(debris[i%4],-size/2,-size/2,size,size);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function drawPlanet() {
     const compact = width < 730;
     const size = hero ? (compact ? 80 : 136) : Math.min(206, width*.24);
@@ -396,7 +498,7 @@
     const bend = (px - origin * width) / (size * 0.64);
     const py = altitude - size * 0.087 * Math.sin(bend);
     ctx.save();
-    ctx.translate(direction > 0 ? px : width - px, py);
+    ctx.translate((direction > 0 ? px : width - px) + x*.88, py+y*.58);
     ctx.scale(direction * size / 128, size / 128);
     ctx.rotate(-0.135 * Math.cos(bend));
     ctx.globalAlpha = opacity;
@@ -558,10 +660,18 @@
     ctx.clearRect(0, 0, width, height);
     drawStars();
     drawOrbits();
+    drawHorizon();
+    // Shade the near limb below the main action, preserving text contrast.
+    const shadow = ctx.createLinearGradient(0, height*.45, 0, height);
+    shadow.addColorStop(0,'#060d1e00');
+    shadow.addColorStop(1,'#060d1e9e');
+    ctx.fillStyle=shadow;
+    ctx.fillRect(0,height*.45,width,height*.55);
     drawPlanet();
     drawMeteor();
     drawCollision();
     drawShips();
+    flyThrough();
     if (drawNetwork) drawNetwork(time);
   }
 
@@ -571,8 +681,11 @@
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     time += dt;
+    dolly += (Math.tanh(window.scrollY/550)-dolly)*(1-Math.exp(-dt*3));
     x += (targetX - x) * (1 - Math.exp(-dt * 4));
     y += (targetY - y) * (1 - Math.exp(-dt * 4));
+    canvas.parentElement.style.setProperty('--camera-x', (x*.19).toFixed(2)+'px');
+    canvas.parentElement.style.setProperty('--camera-y', (y*.19-dolly*6).toFixed(2)+'px');
     paint();
   }
 
@@ -603,8 +716,8 @@
 
   window.addEventListener('pointermove', event => {
     if (!enabled || event.pointerType === 'touch' || !width || !height) return;
-    targetX = 24 * (clamp(event.clientX / width) - 0.5);
-    targetY = 24 * (clamp(event.clientY / height) - 0.5);
+    targetX = -32 * (clamp(event.clientX / width) - 0.5);
+    targetY = -26 * (clamp(event.clientY / height) - 0.5);
   }, { passive: true });
   document.addEventListener('pointerleave', () => { targetX = targetY = 0; });
   document.addEventListener('visibilitychange', sync);
