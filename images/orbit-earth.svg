@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+ <defs>
+  <radialGradient id="sea" cx=".35" cy=".28" r=".72">
+   <stop stop-color="#4caefa"/><stop offset=".6" stop-color="#1953aa"/><stop offset="1" stop-color="#06163d"/>
+  </radialGradient>
+  <clipPath id="disc"><circle cx="40" cy="40" r="33"/></clipPath>
+ </defs>
+ <circle cx="40" cy="40" r="38" fill="none" stroke="#97d8ff" stroke-dasharray="35 5" opacity=".7"/>
+ <circle cx="40" cy="40" r="33" fill="url(#sea)" stroke="#aceaff" stroke-width="2"/>
+ <g clip-path="url(#disc)" fill="#80e6ef">
+  <path d="M8 19 30 5l24 3 14 12-7 7-6-3-3 5-7 2 3 7-9 7-2 8-4-1-2-11-7-5-5 11-6-8-6-4zM55 36l5-8 2 3-3 6zM39 50l6-3 4 5-3 2zM46 60l8-5 2 3 5-2 5 10-9 7-3-6-9 1zM15 50l13 2 5 6-10-1z"/>
+ </g>
+</svg>

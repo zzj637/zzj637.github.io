@@ -48,16 +48,6 @@
 }
 .orbit-page .orbit-space::before { opacity: .78; }
 .orbit-page .orbit-space.dimmed::before { opacity: .5; }
-.orbit-page .page__title::before {
-  content: "";
-  width: 16px;
-  height: .72em;
-  flex: none;
-  margin: 0 2px 0 5px;
-  transform: skew(-20deg);
-  background: linear-gradient(90deg,#9ce8ff 36%,transparent 36% 63%,#aa95ff 63%);
-  filter: drop-shadow(0 0 6px #799cff70);
-}
 .orbit-page .page__title::after {
   content: "";
   height: 17px;
@@ -298,7 +288,6 @@
   .orbit-page .sidebar .hero__monogram { width: 40px; }
   .orbit-page #main .author__urls-wrapper button.btn { padding: 8px 11px; font-size: 14px; }
   .orbit-page .page__title { margin-bottom: 18px; font-size: 25px; gap: 10px; }
-  .orbit-page .page__title::before { width: 12px; margin-left: 3px; }
   .orbit-page .page__title::after { flex-basis: 0; }
   .orbit-page #main .archive__item-title { font-size: 18px; }
   .orbit-page .page__content { font-size: 16px; }

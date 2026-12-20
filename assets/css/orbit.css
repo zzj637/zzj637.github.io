@@ -315,7 +315,6 @@ body.orbit {
   text-transform: uppercase;
   letter-spacing: .065em;
 }
-.hero__eyebrow::before { content: "// "; }
 .page--home .hero__title {
   font: bold clamp(35px, 3.15vw, 44px)/1.24 var(--mono);
   letter-spacing: .005em;

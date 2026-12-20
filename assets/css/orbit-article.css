@@ -52,7 +52,7 @@
     content: "";
     width: 2.2rem;
     aspect-ratio: 1;
-    background: url("../../images/orbit-z.svg") center / contain no-repeat;
+    background: url("../../images/orbit-earth.svg") center / contain no-repeat;
   }
   .topbar__brand::after, .topbar__links a::after {
     content: "";

@@ -260,16 +260,38 @@
 
   // All event times are in simulation seconds, so pausing never skips a blast.
   function collision(at) {
-    const shipX = flightX(at + 0.5, 0.32, transit) / width;
-    const u = shipX < 0.5 ? 0.63 + Math.random() * 0.12 : 0.23 + Math.random() * 0.16;
-    const particles = Array.from({ length: 42 }, (_, i) => ({
+    // Pick the impact point just before the approach, using the current scroll position.
+    // Reject overlaps with text, the cruiser and the previous flash, but keep a
+    // best candidate on narrow windows where there is little clear sky.
+    const obstacles = Array.from(document.querySelectorAll(
+      '.hero, .home-card, .home-feature, .home-about, .archive__item, .sidebar, .page__content > p, .page__content > ul, .page__title, .page__footer, .masthead, .home-section__title'
+    ), el => el.getBoundingClientRect()).filter(r => r.bottom > 0 && r.top < height);
+    const shipX = flightX(at, 0.32, transit);
+    let u, v, best = -Infinity;
+    for (let i = 0; i < 84; i++) {
+      const x = width * (0.035 + 0.93 * Math.random());
+      const y = Math.min(height * 0.24, 60) + Math.random() * (height * 0.93 - Math.min(height * 0.24, 60));
+      let score = Math.min(45, Math.hypot(x - shipX, y - lane) - 75);
+      for (const r of obstacles) {
+        score = Math.min(score, Math.max(r.left - x, x - r.right, r.top - y, y - r.bottom));
+      }
+      if (event && Math.hypot(x / width - event.u, y / height - event.v) < 0.29) score -= 80;
+      if (score > best) {
+        best = score;
+        u = x / width;
+        v = y / height;
+      }
+      if (score > Math.min(width * 0.029, 19)) break;
+    }
+    const accent = Math.random() < 0.5 ? violet : blue;
+    const particles = Array.from({ length: 67 }, (_, i) => ({
       angle: Math.random() * tau,
       speed: 20 + Math.random() * 85,
       life: 0.65 + Math.random() * 1.6,
       size: 4 + Math.random() * 8,
-      material: i % 6 === 0 ? rock : (i % 3 ? ember : blue)
+      material: i % 6 === 0 ? rock : (i % 3 ? ember : accent)
     }));
-    return { at, u, particles, tilt: (Math.random() - 0.5) * 0.32 };
+    return { at, u, v, particles, tilt: Math.random() * Math.PI, scale: 0.78 + Math.random() * 0.44 };
   }
 
   function incoming(distance, radius, spin) {
@@ -288,11 +310,24 @@
     ctx.globalAlpha = heat;
     ctx.drawImage(cloud, -75, -75, 150, 150);
     ctx.drawImage(ember, -26, -26, 52, 52);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.rotate(-event.tilt);
+    ctx.globalAlpha = heat * Math.exp(-age * 1.6);
+    ctx.drawImage(blue, -136, -9, 272, 18);
+    ctx.drawImage(cloud, -40, -40, 80, 80);
+    ctx.restore();
     ctx.globalAlpha = 0.75 * Math.min(age * 7, 1) * (1 - clamp(age / 1.7));
     ctx.strokeStyle = '#a5e2ff';
     ctx.lineWidth = 2.5 - spread * 2;
     ctx.beginPath();
     ctx.ellipse(0, 0, 106 * spread, 29 * spread, 0, 0, tau);
+    ctx.stroke();
+    ctx.globalAlpha *= 0.5;
+    ctx.lineWidth *= 0.55;
+    ctx.strokeStyle = '#ffc19a';
+    ctx.beginPath();
+    ctx.arc(0, 0, 59 * spread, 0, tau);
     ctx.stroke();
     for (const { angle, speed, life, size, material } of particles) {
       if (age >= life) continue;
@@ -306,25 +341,29 @@
         ctx.rotate(angle + age * 5);
         ctx.drawImage(rock, -size / 3, -size / 3, size * 2 / 3, size * 2 / 3);
       } else {
-        ctx.drawImage(material, distance - size * fade, -size / 2, 2 * size * fade, size);
+        const trail = size * (1.3 + 1.1 * fade);
+        ctx.drawImage(material, distance - trail, -size / 2, trail * 1.45, size);
+        ctx.fillStyle = '#fff5df';
+        ctx.fillRect(distance - size * fade * 0.38, -0.45, size * fade * 0.38, 0.9);
       }
       ctx.restore();
     }
   }
 
-  let event;
+  let event, nextImpact = 4.5 + Math.random() * 2;
   function drawCollision() {
-    if (!event) event = collision(4.5 + Math.random() * 2);
+    if (time < nextImpact - 2.1) return;
+    if (!event || event.at !== nextImpact) event = collision(nextImpact);
     const age = time - event.at;
     if (age > 2.25) {
-      event = collision(event.at + 15 + Math.random() * 15);
+      nextImpact = event.at + 14 + Math.random() * 14;
       return;
     }
     if (age < -2.1) return;
     ctx.save();
-    ctx.translate(width * event.u, lane);
+    ctx.translate(width * event.u, height * event.v);
     ctx.rotate(event.tilt);
-    const size = Math.min(1, width / 550);
+    const size = event.scale * Math.min(1, width / 525);
     ctx.scale(size, size);
     if (age < 0) {
       ctx.globalAlpha = clamp((age + 2.1) * 2.5);
