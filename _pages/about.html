@@ -122,13 +122,16 @@ redirect_from:
 <!-- Writing -->
 <section class="home-section" aria-labelledby="writing-heading">
   <h2 class="home-section__title" id="writing-heading">Writing</h2>
-  <a class="home-feature" href="{{ '/blog/what-to-do/' | relative_url }}">
+  {% assign latest = site.posts.first %}
+  {% if latest %}
+  <a class="home-feature" href="{{ latest.url | relative_url }}">
     <div>
-      <p class="home-feature__kicker">Latest note · November 25, 2026 · Password protected</p>
-      <h3 class="home-feature__title">怎么办？</h3>
+      <p class="home-feature__kicker">Latest note · {{ latest.date | date: "%B %-d, %Y" }}</p>
+      <h3 class="home-feature__title">{{ latest.title | strip_html | escape }}</h3>
     </div>
     <span class="home-feature__arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
   </a>
+  {% endif %}
   <p class="home-section__more"><a href="{{ '/year-archive/' | relative_url }}">All posts <i class="fas fa-arrow-right" aria-hidden="true"></i></a></p>
 </section>
 

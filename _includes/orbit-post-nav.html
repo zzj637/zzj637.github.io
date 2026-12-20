@@ -1,4 +1,9 @@
 <nav class="post-adjacent" aria-label="Post navigation">
+  {% unless page.previous or page.next %}
+  <a class="post-adjacent__item" href="{{ '/year-archive/' | relative_url }}">
+    <span class="post-adjacent__title">← All posts</span>
+  </a>
+  {% else %}
   {% if page.previous %}
   <a class="post-adjacent__item" href="{{ page.previous.url | relative_url }}" rel="prev">
     <span class="post-adjacent__label">Previous</span>
@@ -21,4 +26,5 @@
     <span class="post-adjacent__title">No newer post</span>
   </span>
   {% endif %}
+  {% endunless %}
 </nav>
