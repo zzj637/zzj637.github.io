@@ -39,6 +39,86 @@
   }
   const blue = flare('99,202,255');
   const violet = flare('180,143,255');
+  // Each column is one layer of the network in orbit-network.svg. Packets
+  // follow its actual connections and illuminate each node on arrival.
+  function networkAnimation(canvas) {
+    const g = canvas && canvas.getContext('2d');
+    if (!g) return null;
+    const xs = [0, 90, 160, 230, 300, 370, 440, 520];
+    const routes = [
+      [56, 56, 24, 72, 56, 24, 40, 40],
+      [88, 88, 24, 8, 24, 88, 72, 56],
+      [8, 24, 88, 104, 88, 24, 40, 56],
+      [107, 56, 88, 72, 88, 56, 72, 105],
+      [24, 24, 56, 104, 56, 88, 40, 40],
+      [5, 56, 24, 40, 24, 56, 40, 8]
+    ];
+    let visible = true;
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);
+    }
+    g.scale(canvas.width / 520, canvas.height / 112);
+    g.globalCompositeOperation = 'lighter';
+    g.lineCap = 'round';
+
+    function packet(ys, progress, rgb, glow) {
+      const i = Math.floor(progress);
+      if (i < 0 || i >= xs.length - 1) return;
+      const t = progress - i;
+      const px = xs[i] + t * (xs[i + 1] - xs[i]);
+      const py = ys[i] + t * (ys[i + 1] - ys[i]);
+      const alpha = Math.min(1, progress, xs.length - 1 - progress);
+      g.globalAlpha = alpha;
+      // Follow the bend at the previous node instead of cutting across edges.
+      const start = Math.max(0, progress - .94);
+      const j = Math.floor(start);
+      const sx = xs[j] + (start - j) * (xs[j + 1] - xs[j]);
+      const sy = ys[j] + (start - j) * (ys[j + 1] - ys[j]);
+      const tail = g.createLinearGradient(sx, sy, px, py);
+      tail.addColorStop(0, 'rgba(' + rgb + ',0)');
+      tail.addColorStop(.72, 'rgba(' + rgb + ',.55)');
+      tail.addColorStop(1, '#dbf8ff');
+      g.strokeStyle = tail;
+      g.beginPath();
+      g.moveTo(sx, sy);
+      if (i !== j) g.lineTo(xs[i], ys[i]);
+      g.lineTo(px, py);
+      g.lineWidth = 1.6;
+      g.stroke();
+      g.globalAlpha = alpha * .16;
+      g.lineWidth = 5;
+      g.stroke();
+      g.globalAlpha = alpha;
+      g.drawImage(glow, px - 13, py - 13, 26, 26);
+      g.fillStyle = '#f2ffff';
+      g.beginPath();
+      g.arc(px, py, 1.85, 0, tau);
+      g.fill();
+      if (i > 0) {
+        g.globalAlpha = alpha * (1 - t) ** 2;
+        g.drawImage(glow, xs[i] - 20, ys[i] - 20, 40, 40);
+        g.lineWidth = 1;
+        g.strokeStyle = 'rgba(' + rgb + ',.7)';
+        g.beginPath();
+        g.arc(xs[i], ys[i], 3 + 9 * t, 0, tau);
+        g.stroke();
+      }
+    }
+
+    return seconds => {
+      if (!visible) return;
+      g.clearRect(0, 0, 520, 112);
+      const phase = seconds * 2.28;
+      for (let k = 0; k < 3; k++) {
+        const step = phase + k * 2.6;
+        const route = (k + 3 * Math.floor(step / 7.8)) % routes.length;
+        const purple = k === 1;
+        packet(routes[route], step % 7.8, purple ? '162,109,255' : '49,206,255', purple ? violet : blue);
+      }
+    };
+  }
+  const drawNetwork = networkAnimation(document.querySelector('.home-network'));
+
   const stars = Array.from({ length: 320 }, () => ({
     u: Math.random(), v: Math.random(), depth: Math.random() ** 2,
     phase: Math.random() * tau, speed: 0.8 + Math.random() * 2.2,
@@ -381,6 +461,7 @@
     drawMeteor();
     drawCollision();
     drawShips();
+    if (drawNetwork) drawNetwork(time);
   }
 
   function tick(now) {

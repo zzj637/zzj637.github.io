@@ -473,14 +473,19 @@ body.orbit {
   background: url("../../images/orbit-card.svg") center / 100% 100% no-repeat;
   transition: filter .25s;
 }
-.home-grid:not(.home-grid--2) .home-card::before {
-  background:
-    url("../../images/orbit-network.svg") right 6% center / min(62%, 480px) auto no-repeat,
-    linear-gradient(165deg, var(--metal), var(--shade));
+.home-network {
+  position: absolute;
+  width: min(62%, 500px);
+  height: auto;
+  top: 50%;
+  right: 4%;
+  transform: translateY(-50%);
+  background: url("../../images/orbit-network.svg") center / contain no-repeat;
+  pointer-events: none;
 }
 .home-card:is(:hover, :focus-within) { transform: translateY(-3px); }
 .home-card:is(:hover, :focus-within)::after { filter: brightness(1.25) drop-shadow(0 0 5px #7bcfff60); }
-.home-card__icon, .home-about__icon, .home-feature__arrow {
+.home-card__icon, .home-feature__arrow {
   display: inline-grid;
   place-items: center;
   position: relative;
@@ -557,7 +562,33 @@ body.orbit {
     repeating-radial-gradient(circle at calc(100% - 60px) 39px, transparent 0 20px, #76bff617 21px, transparent 22px 24px) right top / 170px 78px no-repeat,
     linear-gradient(123deg, #243e59d9, var(--shade));
 }
-.home-about__icon { margin-bottom: 8px; }
+.home-about__icon {
+  display: block;
+  width: 44px;
+  height: 44px;
+  position: relative;
+  margin: -4px 0 9px -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 38%, #327ea7, #0c213e 66%, #203a61);
+  box-shadow: 0 0 15px #48baff40, inset 0 0 0 1px #9bdeff66;
+}
+.home-about__icon::before, .home-about__icon::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.home-about__icon::before {
+  inset: 2px;
+  background: url("../../images/orbit-football.svg") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px #020c21a0);
+}
+.home-about__icon::after {
+  inset: -1px;
+  border: 2px solid transparent;
+  border-top-color: #84e5ff;
+  border-bottom-color: #a196ff;
+  transform: rotate(-35deg);
+}
 .home-timeline { margin: 10px 0 0 5px; padding-left: 14px; border-left: 1px solid #78c3ff70; }
 .page--home .home-timeline__date, .page--home .home-feature__kicker {
   color: #96d8ff;
@@ -643,9 +674,12 @@ body.orbit {
   .orbit .home-btn { min-height: 41px; }
 }
 @media (max-width: 510px) {
-  .home-grid:not(.home-grid--2) .home-card::before {
-    background-position: right 4% center, center;
-    background-size: 48% auto, cover;
+  .home-network {
+    position: static;
+    order: 1;
+    width: 100%;
+    margin: 6px 0 -3px;
+    transform: none;
   }
   .hero { padding: 26px 19px 29px; grid-template-columns: 56px 1fr; gap: 17px 10px; }
   .orbit .hero__actions .home-btn { font-size: 13px; padding-inline: 10px; gap: 6px; flex: 1 0 auto; }
