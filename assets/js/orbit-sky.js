@@ -39,82 +39,147 @@
   }
   const blue = flare('99,202,255');
   const violet = flare('180,143,255');
-  // Each column is one layer of the network in orbit-network.svg. Packets
-  // follow its actual connections and illuminate each node on arrival.
+  // Arc-length samples let a pulse continue into each smaller branch at its fork.
   function networkAnimation(canvas) {
     const g = canvas && canvas.getContext('2d');
     if (!g) return null;
-    const xs = [0, 90, 160, 230, 300, 370, 440, 520];
-    const routes = [
-      [56, 56, 24, 72, 56, 24, 40, 40],
-      [88, 88, 24, 8, 24, 88, 72, 56],
-      [8, 24, 88, 104, 88, 24, 40, 56],
-      [107, 56, 88, 72, 88, 56, 72, 105],
-      [24, 24, 56, 104, 56, 88, 40, 40],
-      [5, 56, 24, 40, 24, 56, 40, 8]
-    ];
     let visible = true;
     if (window.IntersectionObserver) {
       new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);
     }
-    g.scale(canvas.width / 520, canvas.height / 112);
-    g.globalCompositeOperation = 'lighter';
-    g.lineCap = 'round';
+    const layer = document.createElement('canvas');
+    layer.width = canvas.width;
+    layer.height = canvas.height;
+    const ink = layer.getContext('2d');
+    for (const c of [ink, g]) {
+      c.scale(canvas.width / 520, canvas.height / 112);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+    }
+    const fibers = [], nodes = [];
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const tint = ink.createLinearGradient(0, 0, 520, 0);
+    for (const [stop,color] of [[0,'#458df7'],[.28,'#64eaff'],[.52,'#86bcff'],[.8,'#b599ff'],[1,'#7568fa']]) {
+      tint.addColorStop(stop,color);
+    }
+    let seed = 27;
+    function random() {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+    function fiber(parent, index, curve, weight, depth = 0) {
+      const root = parent ? parent[index] : {x:0,y:66,d:0};
+      path.setAttribute('d', 'M'+root.x+' '+root.y+curve);
+      const length = path.getTotalLength();
+      const n = Math.ceil(length / 2.3);
+      const points = [];
+      for (let j=0; j<=n; j++) {
+        const t = j/n;
+        const p = path.getPointAtLength(length*t);
+        const wobble = Math.sin(Math.PI*t)*(.65*Math.sin(length*t*.27)+1.3*Math.sin(length*t*.115));
+        points.push({x:p.x,y:p.y+wobble,d:root.d+t*length});
+      }
+      fibers.push({points,weight,depth});
+      return points;
+    }
+    const trunk = fiber(null,0,' C48 69 64 40 107 48 S164 82 213 62 S274 27 313 42 S365 82 412 62 S473 34 525 49',1.55);
+    // The branches share an exact attachment point with the parent strand.
+    function branch(parent, fraction, curve, weight) {
+      const i = Math.round(fraction*(parent.length-1));
+      const b = fiber(parent,i,curve,weight,1);
+      nodes.push({...parent[i],size:weight*2.1});
+      return b;
+    }
+    branch(trunk,.205,' C142 45 144 20 181 25 S220 38 253 5',1.1);
+    branch(trunk,.205,' C141 56 124 84 177 88 S214 78 248 103',.88);
+    branch(trunk,.396,' C231 65 247 91 277 82 S308 56 352 62',1.05);
+    branch(trunk,.396,' C243 42 216 14 268 15 S328 29 349 2',.78);
+    branch(trunk,.595,' C347 52 361 23 390 29 S445 42 469 8',1.08);
+    branch(trunk,.595,' C351 58 315 86 374 91 S413 80 454 104',.87);
+    branch(trunk,.78,' C455 52 464 87 529 78',1);
+    branch(trunk,.78,' C447 50 411 11 495 21',.68);
+    branch(trunk,.09,' C76 44 44 24 119 15',.7);
+    branch(trunk,.125,' C96 52 79 95 150 102',.72);
 
-    function packet(ys, progress, rgb, glow) {
-      const i = Math.floor(progress);
-      if (i < 0 || i >= xs.length - 1) return;
-      const t = progress - i;
-      const px = xs[i] + t * (xs[i + 1] - xs[i]);
-      const py = ys[i] + t * (ys[i + 1] - ys[i]);
-      const alpha = Math.min(1, progress, xs.length - 1 - progress);
-      g.globalAlpha = alpha;
-      // Follow the bend at the previous node instead of cutting across edges.
-      const start = Math.max(0, progress - .94);
-      const j = Math.floor(start);
-      const sx = xs[j] + (start - j) * (xs[j + 1] - xs[j]);
-      const sy = ys[j] + (start - j) * (ys[j + 1] - ys[j]);
-      const tail = g.createLinearGradient(sx, sy, px, py);
-      tail.addColorStop(0, 'rgba(' + rgb + ',0)');
-      tail.addColorStop(.72, 'rgba(' + rgb + ',.55)');
-      tail.addColorStop(1, '#dbf8ff');
-      g.strokeStyle = tail;
-      g.beginPath();
-      g.moveTo(sx, sy);
-      if (i !== j) g.lineTo(xs[i], ys[i]);
-      g.lineTo(px, py);
-      g.lineWidth = 1.6;
-      g.stroke();
-      g.globalAlpha = alpha * .16;
-      g.lineWidth = 5;
-      g.stroke();
-      g.globalAlpha = alpha;
-      g.drawImage(glow, px - 13, py - 13, 26, 26);
-      g.fillStyle = '#f2ffff';
-      g.beginPath();
-      g.arc(px, py, 1.85, 0, tau);
-      g.fill();
-      if (i > 0) {
-        g.globalAlpha = alpha * (1 - t) ** 2;
-        g.drawImage(glow, xs[i] - 20, ys[i] - 20, 40, 40);
-        g.lineWidth = 1;
-        g.strokeStyle = 'rgba(' + rgb + ',.7)';
-        g.beginPath();
-        g.arc(xs[i], ys[i], 3 + 9 * t, 0, tau);
-        g.stroke();
+    // Finer dendrites split and taper instead of ending in a regular node grid.
+    for (const {points,weight,depth} of fibers.slice()) {
+      const count = depth ? 4 : 15;
+      for (let k=0; k<count; k++) {
+        const i = Math.floor((k+.25+random()*.5)/count*(points.length-1));
+        const a = points[i];
+        const dir = k%2 ? 1 : -1;
+        const dx = (18+random()*42)*(random()<.25 ? -1 : 1);
+        const dy = dir*Math.min(11+random()*24,dir>0 ? 111-a.y : a.y-1);
+        const b = fiber(points,i,` c${dx*.52} ${dy*.1} ${dx*.22} ${dy*.93} ${dx} ${dy}`,weight*.52,2);
+        if (k%2===0) nodes.push({...a,size:.65+random()*.55});
+        if (random()<.72) {
+          fiber(b,Math.floor(b.length*.55),` c${dx*.23} ${dy*.26} ${dx*.36} ${-dy*.2} ${dx*.72} ${-dy*.18}`,.38,3);
+        }
       }
     }
-
-    return seconds => {
-      if (!visible) return;
-      g.clearRect(0, 0, 520, 112);
-      const phase = seconds * 2.28;
-      for (let k = 0; k < 3; k++) {
-        const step = phase + k * 2.6;
-        const route = (k + 3 * Math.floor(step / 7.8)) % routes.length;
-        const purple = k === 1;
-        packet(routes[route], step % 7.8, purple ? '162,109,255' : '49,206,255', purple ? violet : blue);
+    ink.strokeStyle = tint;
+    function segment(c,a,b,w) {
+      c.lineWidth = w;
+      c.beginPath();
+      c.moveTo(a.x,a.y);
+      c.lineTo(b.x,b.y);
+      c.stroke();
+    }
+    for (const {points,weight,depth} of fibers) {
+      for (let i=1;i<points.length;i++) {
+        const a=points[i-1], b=points[i];
+        const taper=depth ? 1-i/points.length : 1;
+        ink.globalAlpha=.085*taper;
+        segment(ink,a,b,weight*5);
+        ink.globalAlpha=(depth>1 ? .54 : .78)*Math.sqrt(taper);
+        segment(ink,a,b,weight*(.4+.6*taper));
       }
+    }
+    // Bake the diffuse light once so the fine filaments stay crisp in motion.
+    const aura = document.createElement('canvas');
+    aura.width = layer.width;
+    aura.height = layer.height;
+    const blur = aura.getContext('2d');
+    blur.filter = 'blur(7px)';
+    blur.drawImage(layer,0,0);
+    const fade = g.createLinearGradient(0,0,520,0);
+    fade.addColorStop(0,'transparent');
+    fade.addColorStop(.16,'white');
+    fade.addColorStop(.84,'white');
+    fade.addColorStop(1,'transparent');
+    const wave = (d,t) => (.5+.5*Math.cos(tau*(d/222-t/6.2)))**12;
+    return seconds => {
+      if (!visible && enabled) return;
+      g.clearRect(0,0,520,112);
+      g.globalCompositeOperation='source-over';
+      g.globalAlpha=.75+.18*Math.sin(seconds*1.2);
+      g.drawImage(aura,0,0,520,112);
+      g.globalAlpha=.70+.12*Math.sin(seconds*1.2);
+      g.drawImage(layer,0,0,520,112);
+      g.globalCompositeOperation='lighter';
+      g.strokeStyle='#89ccff';
+      for (const {points,weight,depth} of fibers) {
+        for (let i=1;i<points.length;i++) {
+          const a=points[i-1], b=points[i];
+          const light=wave(a.d,seconds)*(depth ? 1-i/points.length : 1);
+          if (light<.016) continue;
+          g.globalAlpha=.085*light;
+          segment(g,a,b,weight*4.5);
+          g.globalAlpha=.68*light;
+          segment(g,a,b,weight*1.1);
+        }
+      }
+      for (const {x,y,d,size} of nodes) {
+        const light=wave(d,seconds);
+        const breath=.5+.5*Math.sin(seconds*1.48+d*.065);
+        const r=size*(5.4+breath*2.3+light*3.8);
+        g.globalAlpha=.36+.32*breath+.32*light;
+        g.drawImage(x<266 ? blue : violet,x-r,y-r,2*r,2*r);
+      }
+      g.globalAlpha=1;
+      g.globalCompositeOperation='destination-in';
+      g.fillStyle=fade;
+      g.fillRect(0,0,520,112);
     };
   }
   const drawNetwork = networkAnimation(document.querySelector('.home-network'));

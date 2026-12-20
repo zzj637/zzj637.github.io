@@ -512,7 +512,6 @@ body.orbit {
   top: 50%;
   right: 4%;
   transform: translateY(-50%);
-  background: url("../../images/orbit-network.svg") center / contain no-repeat;
   pointer-events: none;
 }
 .home-card:is(:hover, :focus-within) { transform: translateY(-3px); }
