@@ -307,7 +307,7 @@
   }
   async function request(path,options={}) {
     const controller = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(),10000);
+    const timeout = setTimeout(()=>controller.abort(),22000);
     try {
       const res = await fetch(api+path,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',...options});
       if (!res.ok) throw new Error(String(res.status));
