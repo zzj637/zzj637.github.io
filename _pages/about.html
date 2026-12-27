@@ -109,4 +109,29 @@ redirect_from:
   <p class="home-section__more"><a href="{{ '/year-archive/' | relative_url }}">All posts <i class="fas fa-arrow-right" aria-hidden="true"></i></a></p>
 </section>
 
-
+<!-- Academic documents -->
+<section class="home-section" aria-labelledby="academic-heading">
+  <h2 class="home-section__title" id="academic-heading">CV &amp; Transcript</h2>
+  <div class="home-grid home-grid--2">
+    <article class="home-card">
+      <div class="home-card__icon"><i class="fas fa-file-lines" aria-hidden="true"></i></div>
+      <h3 class="home-card__title">Curriculum Vitae</h3>
+      <button type="button" class="home-btn academic-open" data-pages="vita" aria-haspopup="dialog">Preview CV</button>
+    </article>
+    <article class="home-card">
+      <div class="home-card__icon"><i class="fas fa-scroll" aria-hidden="true"></i></div>
+      <h3 class="home-card__title">Academic Transcript</h3>
+      <button type="button" class="home-btn academic-open" data-pages="record" aria-haspopup="dialog">Preview transcript</button>
+    </article>
+  </div>
+  <dialog id="academic-reader" aria-labelledby="academic-title">
+    <div class="academic-bar">
+      <strong id="academic-title"></strong>
+      <button type="button" class="academic-zoom" aria-pressed="false">Zoom in</button>
+      <button type="button" class="academic-close" aria-label="Close preview" autofocus>×</button>
+    </div>
+    <div class="academic-sheets" tabindex="0"></div>
+  </dialog>
+</section>
+<script defer src="{{ '/assets/js/academic-pages.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/academic-reader.js' | relative_url }}"></script>
