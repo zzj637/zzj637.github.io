@@ -21,3 +21,9 @@ package-lock.json
 
 # Ignore files created by MacOS
 .DS_Store
+
+# Keep personal documents out of the published site.
+/files/Zhu_Zijian_CV_EN.pdf
+/files/Zhu_Zijian_Transcript_EN.pdf
+/_data/cv.json
+/_pages/cv.html

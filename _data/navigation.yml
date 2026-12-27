@@ -4,9 +4,6 @@
 # links. Removing a link prevents it from showing in the header, but does not
 # prevent it from being included in the site.
 #
-# NOTE that only one of the CV options should be selected, the first is for the
-#      Markdown formatted page while the second is generated using JSON.
-
 main:
   - title: "Publications"
     url: /publications/
@@ -22,9 +19,3 @@ main:
         
   - title: "Blog Posts"
     url: /year-archive/
-    
-  - title: "CV & Transcript"
-    url: /cv&transcript/
-    
-  # - title: "CV"
-  #   url: /cv-json/
